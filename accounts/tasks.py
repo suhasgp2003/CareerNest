@@ -1,6 +1,9 @@
 import os, smtplib
+from datetime import timedelta
 from email.message import EmailMessage
 from celery import shared_task
+from django.db.models import Q
+from django.utils import timezone
 from twilio.rest import Client
 from .models import User
 
@@ -36,3 +39,18 @@ def delete_user(email, phone_no):
         user.delete()
     elif user.user_type == 'company' and not user.company.otp_verified:
         user.delete()
+
+@shared_task
+def cleanup_unverified_accounts():
+    """Nightly safety net (Celery Beat). Sign-up already schedules delete_user() 10 minutes later,
+    but a one-off task can be lost (Redis cleared, worker down). This sweep catches whatever was missed."""
+    cutoff = timezone.now() - timedelta(days=1)
+    stale = (User.objects
+             .filter(created_at__lt=cutoff, is_staff=False, is_superuser=False)   # never touch admins
+             .filter(Q(user_type='candidate', candidate__is_verified=False)
+                     | Q(user_type='company', company__otp_verified=False)
+                     | Q(user_type='candidate', candidate__isnull=True)          # half-created sign-ups
+                     | Q(user_type='company', company__isnull=True)))
+    count = stale.count()
+    stale.delete()                     # CASCADE also removes their Candidate / Company rows
+    return f'Deleted {count} unverified account(s)'

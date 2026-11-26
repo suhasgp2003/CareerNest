@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 
 from pathlib import Path
 import os
+from celery.schedules import crontab
 from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -162,3 +163,22 @@ CELERY_BROKER_URL = 'redis://127.0.0.1:6379/0'
 CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = 'json'
 CELERY_TIMEZONE = 'Asia/Kolkata'
+
+# Celery Beat: tasks that run on a timetable. Start it with:  celery -A CareerNest beat -l info
+# Beat only *sends* the tasks; the normal worker still runs them, so both must be running.
+# crontab(hour=1, minute=0) = every day at 01:00 India time (CELERY_TIMEZONE).
+# Testing tip: crontab() with no arguments means "every minute" (change it back afterwards!).
+CELERY_BEAT_SCHEDULE = {
+    'close-applications-nightly': {
+        'task': 'jobs.tasks.close_applications',
+        'schedule': crontab(hour=1, minute=0),
+    },
+    'close-expired-jobs-nightly': {
+        'task': 'jobs.tasks.close_expired_jobs',
+        'schedule': crontab(hour=1, minute=5),      # 5 minutes later, so the order is predictable
+    },
+    'cleanup-unverified-accounts-nightly': {
+        'task': 'accounts.tasks.cleanup_unverified_accounts',
+        'schedule': crontab(hour=2, minute=0),
+    },
+}
