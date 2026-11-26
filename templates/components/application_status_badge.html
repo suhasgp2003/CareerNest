@@ -1,0 +1,10 @@
+{# Usage: {% include 'components/application_status_badge.html' with status=application.status label=application.get_status_display %} #}
+<span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold
+    {% if status == 'applied' %}bg-blue-50 text-blue-700
+    {% elif status == 'shortlisted' %}bg-indigo-50 text-indigo-700
+    {% elif status == 'interview_scheduled' %}bg-amber-50 text-amber-700
+    {% elif status == 'interviewed' %}bg-purple-50 text-purple-700
+    {% elif status == 'offered' %}bg-green-50 text-green-700
+    {% else %}bg-red-50 text-red-700{% endif %}">
+    {{ label }}
+</span>

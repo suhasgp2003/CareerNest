@@ -1,0 +1,96 @@
+{% extends 'Base.html' %}
+{% comment %}
+  Shared layout for every dashboard page: sidebar on the left, page content on the right.
+  Pages use {% extends 'dashboards/base_dashboard.html' %} and fill {% block dashboard_content %}.
+  That's two levels of inheritance: Base.html -> base_dashboard.html -> page.
+{% endcomment %}
+
+{% block body %}
+{% url 'notifications-page' 1 as notifications_url %}
+{% with name=request.resolver_match.url_name %}
+<section class="min-h-[70vh] bg-surface">
+    <!-- lg:grid-cols-[16rem_1fr] is an "arbitrary value": a 16rem sidebar, the rest for content -->
+    <div class="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[16rem_1fr] lg:px-8">
+
+        <!-- ============ SIDEBAR ============ -->
+        <aside>
+            <div class="rounded-2xl bg-white p-4 ring-1 ring-gray-200 lg:sticky lg:top-24">
+
+                <!-- Who is logged in -->
+                <div class="flex items-center gap-3 px-2 pb-4">
+                    {% if user.user_type == 'candidate' %}
+                        {% if user.candidate.profile_picture %}
+                        <img src="{{ user.candidate.profile_picture.url }}" alt="" class="size-11 rounded-full object-cover">
+                        {% else %}
+                        <span class="grid size-11 place-items-center rounded-full bg-brand-soft font-bold text-brand">{{ user.first_name|first|upper|default:"?" }}</span>
+                        {% endif %}
+                        <div class="min-w-0">
+                            <p class="truncate font-semibold">{{ user.get_full_name|default:user.candidate.username }}</p>
+                            <p class="text-xs text-muted">Candidate</p>
+                        </div>
+                    {% else %}
+                        {% if user.company.profile_picture %}
+                        <img src="{{ user.company.profile_picture.url }}" alt="" class="size-11 rounded-lg object-contain ring-1 ring-gray-100">
+                        {% else %}
+                        <span class="grid size-11 place-items-center rounded-lg bg-brand-soft font-bold text-brand">{{ user.company.company_display_name|first|upper }}</span>
+                        {% endif %}
+                        <div class="min-w-0">
+                            <p class="truncate font-semibold">{{ user.company.company_display_name }}</p>
+                            <p class="text-xs text-muted">Company</p>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Links: a scrollable row on phones, a column from lg -->
+                <nav class="flex gap-1 overflow-x-auto border-t border-gray-100 pt-3 text-sm font-medium lg:flex-col">
+                    {% if user.user_type == 'candidate' %}
+                    <a href="{% url 'dashboard-page' %}"
+                        class="flex shrink-0 items-center gap-3 rounded-lg px-3 py-2.5 {% if name == 'dashboard-page' %}bg-brand-soft text-brand{% else %}text-muted hover:bg-gray-50 hover:text-ink{% endif %}">
+                        <i class="fa-solid fa-list-check w-4"></i>My applications</a>
+                    <a href="{% url 'candidate-dashboard-profile' %}"
+                        class="flex shrink-0 items-center gap-3 rounded-lg px-3 py-2.5 {% if name == 'candidate-dashboard-profile' %}bg-brand-soft text-brand{% else %}text-muted hover:bg-gray-50 hover:text-ink{% endif %}">
+                        <i class="fa-regular fa-user w-4"></i>My profile</a>
+                    <a href="{% url 'edit-candidate-profile-page' %}"
+                        class="flex shrink-0 items-center gap-3 rounded-lg px-3 py-2.5 text-muted hover:bg-gray-50 hover:text-ink">
+                        <i class="fa-solid fa-pen w-4"></i>Edit profile</a>
+                    <a href="{% url 'browse-jobs-page' 1 %}"
+                        class="flex shrink-0 items-center gap-3 rounded-lg px-3 py-2.5 text-muted hover:bg-gray-50 hover:text-ink">
+                        <i class="fa-solid fa-magnifying-glass w-4"></i>Find jobs</a>
+                    {% else %}
+                    <a href="{% url 'company-dashboard-manage-jobs' 1 %}"
+                        class="flex shrink-0 items-center gap-3 rounded-lg px-3 py-2.5 {% if name == 'company-dashboard-manage-jobs' or name == 'dashboard-job-applications' %}bg-brand-soft text-brand{% else %}text-muted hover:bg-gray-50 hover:text-ink{% endif %}">
+                        <i class="fa-solid fa-briefcase w-4"></i>My jobs</a>
+                    {% if user.company.is_verified %}
+                    <a href="{% url 'post-job-page' %}"
+                        class="flex shrink-0 items-center gap-3 rounded-lg px-3 py-2.5 text-muted hover:bg-gray-50 hover:text-ink">
+                        <i class="fa-solid fa-plus w-4"></i>Post a job</a>
+                    {% endif %}
+                    <a href="{% url 'company-dashboard-profile' %}"
+                        class="flex shrink-0 items-center gap-3 rounded-lg px-3 py-2.5 {% if name == 'company-dashboard-profile' %}bg-brand-soft text-brand{% else %}text-muted hover:bg-gray-50 hover:text-ink{% endif %}">
+                        <i class="fa-regular fa-building w-4"></i>Company profile</a>
+                    <a href="{% url 'edit-company-profile-page' %}"
+                        class="flex shrink-0 items-center gap-3 rounded-lg px-3 py-2.5 text-muted hover:bg-gray-50 hover:text-ink">
+                        <i class="fa-solid fa-pen w-4"></i>Edit profile</a>
+                    {% endif %}
+                    {% if notifications_url %}
+                    <a href="{{ notifications_url }}"
+                        class="flex shrink-0 items-center gap-3 rounded-lg px-3 py-2.5 {% if name == 'notifications-page' %}bg-brand-soft text-brand{% else %}text-muted hover:bg-gray-50 hover:text-ink{% endif %}">
+                        <i class="fa-regular fa-bell w-4"></i>Notifications
+                        {% if unread_notifications %}<span class="ml-auto rounded-full bg-red-500 px-2 py-0.5 text-xs font-bold text-white">{{ unread_notifications }}</span>{% endif %}</a>
+                    {% endif %}
+                </nav>
+            </div>
+        </aside>
+
+        <!-- ============ PAGE CONTENT ============ -->
+        <!-- min-w-0 stops wide content (like the tabs row) from stretching the grid column -->
+        <div class="min-w-0">
+            {% block dashboard_content %}{% endblock %}
+        </div>
+    </div>
+</section>
+{% endwith %}
+{% endblock %}
+
+{# Dashboards don't need the big site footer #}
+{% block footer %}{% endblock %}

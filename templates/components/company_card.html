@@ -1,0 +1,29 @@
+{# One company in a grid. Needs `company` (with .live_jobs from annotate() in the view). #}
+{% url 'company-public-profile-page' company.company_username as company_url %}
+<!-- The whole card is one link. "group" lets the name change colour when the card is hovered -->
+<a href="{{ company_url }}"
+    class="group flex flex-col rounded-2xl bg-white p-6 ring-1 ring-gray-200 transition hover:-translate-y-1 hover:shadow-lg hover:ring-brand/30">
+    <div class="flex items-center gap-4">
+        {% if company.profile_picture %}
+        <img src="{{ company.profile_picture.url }}" alt="" class="size-14 shrink-0 rounded-xl object-contain p-1 ring-1 ring-gray-100">
+        {% else %}
+        <span class="grid size-14 shrink-0 place-items-center rounded-xl bg-brand-soft text-xl font-bold text-brand">{{ company.company_display_name|first|upper }}</span>
+        {% endif %}
+        <div class="min-w-0">
+            <h2 class="truncate font-semibold transition group-hover:text-brand">{{ company.company_display_name }}</h2>
+            <p class="truncate text-sm text-muted"><i class="fa-solid fa-location-dot mr-1.5"></i>{{ company.location }}</p>
+        </div>
+    </div>
+
+    <!-- flex-1 pushes the footer to the bottom, so every card in a row lines up -->
+    <p class="mt-4 line-clamp-2 flex-1 text-sm leading-relaxed text-muted">{{ company.description|default:"No description yet." }}</p>
+
+    <div class="mt-5 flex items-center justify-between border-t border-gray-100 pt-4 text-sm">
+        {% if company.live_jobs %}
+        <span class="rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-700">{{ company.live_jobs }} open job{{ company.live_jobs|pluralize }}</span>
+        {% else %}
+        <span class="text-xs text-muted">No open jobs right now</span>
+        {% endif %}
+        <span class="font-semibold text-brand">View <i class="fa-solid fa-arrow-right ml-0.5 text-xs transition group-hover:translate-x-1"></i></span>
+    </div>
+</a>

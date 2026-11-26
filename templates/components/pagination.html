@@ -1,0 +1,33 @@
+{% comment %}
+  Page numbers for any paginated list.
+  Usage: {% include 'components/pagination.html' with page=page page_range=page_range url_name='browse-jobs-page' %}
+  The view passes page_range = paginator.get_elided_page_range(...), which puts "…" between far-apart pages.
+  {% url url_name n %} works with a variable, so the same component fits jobs, companies and candidates.
+{% endcomment %}
+{% if page.paginator.num_pages > 1 %}
+<nav aria-label="Pages" class="mt-12 flex items-center justify-center gap-1.5 text-sm font-medium">
+
+    {% if page.has_previous %}
+    <a href="{% url url_name page.previous_page_number %}{% if querystring %}?{{ querystring }}{% endif %}"
+        class="grid size-10 place-items-center rounded-lg border border-gray-200 bg-white hover:border-brand hover:text-brand"
+        aria-label="Previous page"><i class="fa-solid fa-chevron-left text-xs"></i></a>
+    {% endif %}
+
+    {% for n in page_range %}
+        {% if n == page.paginator.ELLIPSIS %}
+        <span class="grid size-10 place-items-center text-muted">…</span>
+        {% elif n == page.number %}
+        <span aria-current="page" class="grid size-10 place-items-center rounded-lg bg-brand text-white shadow-sm">{{ n }}</span>
+        {% else %}
+        <a href="{% url url_name n %}{% if querystring %}?{{ querystring }}{% endif %}"
+            class="grid size-10 place-items-center rounded-lg border border-gray-200 bg-white hover:border-brand hover:text-brand">{{ n }}</a>
+        {% endif %}
+    {% endfor %}
+
+    {% if page.has_next %}
+    <a href="{% url url_name page.next_page_number %}{% if querystring %}?{{ querystring }}{% endif %}"
+        class="grid size-10 place-items-center rounded-lg border border-gray-200 bg-white hover:border-brand hover:text-brand"
+        aria-label="Next page"><i class="fa-solid fa-chevron-right text-xs"></i></a>
+    {% endif %}
+</nav>
+{% endif %}

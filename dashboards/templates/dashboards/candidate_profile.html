@@ -1,0 +1,92 @@
+{% extends 'dashboards/base_dashboard.html' %}
+
+{% block title %}My profile · CareerNest{% endblock %}
+
+{% block dashboard_content %}
+{% with c=candidate u=candidate.user %}
+
+<!-- Header card -->
+<div class="rounded-2xl bg-white p-6 ring-1 ring-gray-200 sm:p-8">
+    <div class="flex flex-col gap-5 sm:flex-row sm:items-center">
+        {% if c.profile_picture %}
+        <img src="{{ c.profile_picture.url }}" alt="" class="size-20 shrink-0 rounded-full object-cover">
+        {% else %}
+        <span class="grid size-20 shrink-0 place-items-center rounded-full bg-brand-soft text-3xl font-bold text-brand">{{ u.first_name|first|upper|default:"?" }}</span>
+        {% endif %}
+        <div class="min-w-0 flex-1">
+            <h1 class="text-2xl font-bold tracking-tight">{{ u.get_full_name|default:c.username }}</h1>
+            <p class="text-muted">{{ c.job_title|default:"Add a job title to stand out" }}</p>
+            <ul class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">
+                <li><i class="fa-solid fa-at mr-1.5 text-brand"></i>{{ c.username }}</li>
+                {% if c.location %}<li><i class="fa-solid fa-location-dot mr-1.5 text-brand"></i>{{ c.location }}</li>{% endif %}
+                {% if c.experience_level %}<li><i class="fa-solid fa-signal mr-1.5 text-brand"></i>{{ c.get_experience_level_display }}</li>{% endif %}
+            </ul>
+        </div>
+        <a href="{% url 'edit-candidate-profile-page' %}"
+            class="inline-flex items-center justify-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-dark">
+            <i class="fa-solid fa-pen"></i> Edit profile
+        </a>
+    </div>
+
+    <!-- Resume status: the most important thing for applying -->
+    {% if c.resume %}
+    <div class="mt-6 flex items-center justify-between gap-4 rounded-xl bg-surface px-4 py-3 text-sm">
+        <span><i class="fa-regular fa-file-pdf mr-2 text-brand"></i>Resume uploaded</span>
+        <a href="{{ c.resume.url }}" target="_blank" class="font-semibold text-brand hover:text-brand-dark">View</a>
+    </div>
+    {% else %}
+    <div class="mt-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        <i class="fa-solid fa-triangle-exclamation mr-2"></i>Upload your resume so you can apply for jobs.
+        <a href="{% url 'edit-candidate-profile-page' %}" class="font-semibold underline">Add it now</a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Two columns on large screens -->
+<div class="mt-6 grid gap-6 xl:grid-cols-2">
+
+    <section class="rounded-2xl bg-white p-6 ring-1 ring-gray-200 xl:col-span-2">
+        <h2 class="font-semibold">About</h2>
+        <p class="mt-3 whitespace-pre-line leading-relaxed text-muted">{{ c.bio|default:"No bio yet." }}</p>
+        {% if c.skills_list %}
+        <h3 class="mt-6 text-sm font-semibold">Skills</h3>
+        <ul class="mt-2 flex flex-wrap gap-2">
+            {% for skill in c.skills_list %}<li class="rounded-full bg-brand-soft px-3 py-1 text-sm font-medium text-brand">{{ skill }}</li>{% endfor %}
+        </ul>
+        {% endif %}
+    </section>
+
+    <section class="rounded-2xl bg-white p-6 ring-1 ring-gray-200">
+        <h2 class="font-semibold">Experience</h2>
+        <p class="mt-3 whitespace-pre-line leading-relaxed text-muted">{{ c.experience_description|default:"Nothing added yet." }}</p>
+    </section>
+
+    <section class="rounded-2xl bg-white p-6 ring-1 ring-gray-200">
+        <h2 class="font-semibold">Education</h2>
+        <dl class="mt-3 space-y-2 text-sm">
+            <div class="flex justify-between gap-4"><dt class="text-muted">Degree</dt><dd class="text-right font-medium">{{ c.degree|default:"—" }}</dd></div>
+            <div class="flex justify-between gap-4"><dt class="text-muted">Field of study</dt><dd class="text-right font-medium">{{ c.field_of_study|default:"—" }}</dd></div>
+            <div class="flex justify-between gap-4"><dt class="text-muted">College</dt><dd class="text-right font-medium">{{ c.college_name|default:"—" }}</dd></div>
+            <div class="flex justify-between gap-4"><dt class="text-muted">University</dt><dd class="text-right font-medium">{{ c.university_name|default:"—" }}</dd></div>
+            <div class="flex justify-between gap-4"><dt class="text-muted">School</dt><dd class="text-right font-medium">{{ c.school_name|default:"—" }}</dd></div>
+        </dl>
+    </section>
+
+    <section class="rounded-2xl bg-white p-6 ring-1 ring-gray-200">
+        <h2 class="font-semibold">Projects</h2>
+        <p class="mt-3 whitespace-pre-line leading-relaxed text-muted">{{ c.projects|default:"Nothing added yet." }}</p>
+    </section>
+
+    <section class="rounded-2xl bg-white p-6 ring-1 ring-gray-200">
+        <h2 class="font-semibold">Contact &amp; links</h2>
+        <ul class="mt-3 space-y-2 text-sm text-muted">
+            <li class="truncate"><i class="fa-regular fa-envelope mr-2 w-4 text-brand"></i>{{ u.email }}</li>
+            <li><i class="fa-solid fa-phone mr-2 w-4 text-brand"></i>{{ u.phone_no }}</li>
+            {% if c.github_link %}<li class="truncate"><i class="fa-brands fa-github mr-2 w-4 text-brand"></i><a href="{{ c.github_link }}" target="_blank" rel="noopener" class="hover:text-brand">{{ c.github_link|cut:"https://" }}</a></li>{% endif %}
+            {% if c.linkedin_link %}<li class="truncate"><i class="fa-brands fa-linkedin mr-2 w-4 text-brand"></i><a href="{{ c.linkedin_link }}" target="_blank" rel="noopener" class="hover:text-brand">{{ c.linkedin_link|cut:"https://" }}</a></li>{% endif %}
+        </ul>
+        <p class="mt-4 text-xs text-muted">Your email and phone are only shared with companies you apply to.</p>
+    </section>
+</div>
+{% endwith %}
+{% endblock %}

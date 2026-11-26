@@ -1,0 +1,72 @@
+{% extends 'dashboards/base_dashboard.html' %}
+
+{% block title %}My jobs · CareerNest{% endblock %}
+
+{% block dashboard_content %}
+<div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+        <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">My jobs</h1>
+        <p class="mt-1 text-muted">{{ page.paginator.count }} job{{ page.paginator.count|pluralize }} posted</p>
+    </div>
+    {% if user.company.is_verified %}
+    <a href="{% url 'post-job-page' %}"
+        class="inline-flex items-center justify-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-dark">
+        <i class="fa-solid fa-plus"></i> Post a job
+    </a>
+    {% endif %}
+</div>
+
+{% if not user.company.is_verified %}
+<div class="mt-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+    <i class="fa-regular fa-hourglass-half mr-2"></i>Your company is waiting for approval by an admin. You can post jobs once it's approved.
+</div>
+{% endif %}
+
+<div class="mt-8 space-y-4">
+    {% for job in jobs %}
+    <article class="rounded-2xl bg-white p-5 ring-1 ring-gray-200 sm:p-6">
+        <div class="flex flex-col gap-4 md:flex-row md:items-center">
+            <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                    <h2 class="font-semibold"><a href="{% url 'job-details-page' job.job_id %}" class="hover:text-brand">{{ job.title }}</a></h2>
+                    <span class="rounded-full px-2.5 py-0.5 text-xs font-semibold
+                        {% if job.status == 'live' %}bg-green-50 text-green-700
+                        {% elif job.status == 'applications_closed' %}bg-amber-50 text-amber-700
+                        {% else %}bg-gray-100 text-gray-600{% endif %}">{{ job.get_status_display }}</span>
+                </div>
+                <p class="mt-1 text-sm text-muted">
+                    {{ job.get_job_type_display }} · {{ job.location }} · applications close {{ job.application_deadline|date:"j M Y" }}
+                </p>
+            </div>
+
+            <!-- Applicant counts, from annotate() in the view -->
+            <div class="flex items-center gap-6 text-center">
+                <div><p class="text-2xl font-bold">{{ job.applicant_count }}</p><p class="text-xs text-muted">applicant{{ job.applicant_count|pluralize }}</p></div>
+                <div><p class="text-2xl font-bold {% if job.new_count %}text-brand{% endif %}">{{ job.new_count }}</p><p class="text-xs text-muted">new</p></div>
+            </div>
+
+            <div class="flex gap-2">
+                <a href="{% url 'dashboard-job-applications' job.job_id %}"
+                    class="flex-1 rounded-lg bg-brand px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-brand-dark md:flex-none">
+                    View applicants
+                </a>
+                {% if user.company.is_verified %}
+                <a href="{% url 'edit-job-page' job.job_id %}" aria-label="Edit {{ job.title }}"
+                    class="grid size-10 place-items-center rounded-lg border border-gray-200 text-muted hover:border-brand hover:text-brand">
+                    <i class="fa-solid fa-pen"></i>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </article>
+    {% empty %}
+    <div class="rounded-2xl border border-dashed border-gray-300 bg-white px-6 py-12 text-center">
+        <span class="mx-auto grid size-14 place-items-center rounded-full bg-brand-soft text-xl text-brand"><i class="fa-solid fa-briefcase"></i></span>
+        <h2 class="mt-4 font-semibold">No jobs yet</h2>
+        <p class="mt-1 text-sm text-muted">Post your first job to start receiving applications.</p>
+    </div>
+    {% endfor %}
+</div>
+
+{% include 'components/pagination.html' with url_name='company-dashboard-manage-jobs' %}
+{% endblock %}

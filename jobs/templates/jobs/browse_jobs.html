@@ -1,0 +1,78 @@
+{% extends 'Base.html' %}
+
+{% block title %}{% if is_search %}Search: {{ keyword|default:location }}{% else %}Browse jobs{% endif %} · CareerNest{% endblock %}
+
+{% block body %}
+{# Used by two views: BrowseJobs (all live jobs) and SearchJobs (is_search=True) #}
+
+<!-- Page header -->
+<section class="border-b border-gray-100 bg-surface">
+    <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <p class="text-sm font-semibold uppercase tracking-wider text-brand">Jobs</p>
+        <h1 class="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
+            {% if is_search %}Search results{% else %}Browse open positions{% endif %}
+        </h1>
+        <p class="mt-2 text-muted">
+            {% if is_search %}
+                {{ page.paginator.count }} result{{ page.paginator.count|pluralize }}
+                {% if keyword %}for “<span class="font-medium text-ink">{{ keyword }}</span>”{% endif %}
+                {% if location %}in <span class="font-medium text-ink">{{ location }}</span>{% endif %}
+                · <a href="{% url 'browse-jobs-page' 1 %}" class="font-medium text-brand hover:text-brand-dark">clear search</a>
+            {% else %}
+                {{ page.paginator.count }} live job{{ page.paginator.count|pluralize }}
+            {% endif %}
+            {% if page.paginator.num_pages > 1 %}· page {{ page.number }} of {{ page.paginator.num_pages }}{% endif %}
+        </p>
+
+        <!-- Search: keyword + location. value="..." keeps what you typed after searching -->
+        <form action="{% url 'search-jobs' 1 %}" method="get" role="search"
+            class="mt-6 flex flex-col gap-2 rounded-2xl bg-white p-2 ring-1 ring-gray-200 sm:flex-row sm:items-center lg:max-w-3xl">
+            <label class="flex flex-1 items-center gap-3 px-3 py-2">
+                <i class="fa-solid fa-magnifying-glass text-muted"></i>
+                <span class="sr-only">Keyword</span>
+                <input name="keyword" value="{{ keyword }}" type="search" placeholder="Title, skill or company"
+                    class="w-full bg-transparent text-sm outline-none placeholder:text-gray-400">
+            </label>
+            <div class="hidden h-6 w-px bg-gray-200 sm:block"></div>
+            <label class="flex flex-1 items-center gap-3 px-3 py-2">
+                <i class="fa-solid fa-location-dot text-muted"></i>
+                <span class="sr-only">Location</span>
+                <input name="location" value="{{ location }}" type="text" placeholder="City or remote"
+                    class="w-full bg-transparent text-sm outline-none placeholder:text-gray-400">
+            </label>
+            <button class="rounded-xl bg-brand px-6 py-3 text-sm font-semibold text-white hover:bg-brand-dark">Search</button>
+        </form>
+        <p class="mt-2 text-xs text-muted">Tip: use <code class="rounded bg-white px-1">"exact phrase"</code> or <code class="rounded bg-white px-1">-word</code> to exclude, e.g. <span class="font-medium">django -intern</span></p>
+    </div>
+</section>
+
+<section class="py-12">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {% if jobs %}
+        <!-- Bootstrap: .row > .col-lg-6  →  Tailwind: grid lg:grid-cols-2 -->
+        <div class="grid gap-6 lg:grid-cols-2">
+            {% for job in jobs %}
+            {% include 'components/job_card.html' %}
+            {% endfor %}
+        </div>
+
+        {% include 'components/pagination.html' with url_name=pagination_url %}
+
+        {% else %}
+        <div class="mx-auto max-w-md rounded-2xl border border-dashed border-gray-300 bg-white px-6 py-12 text-center">
+            <span class="mx-auto grid size-14 place-items-center rounded-full bg-brand-soft text-xl text-brand">
+                <i class="fa-solid {% if is_search %}fa-magnifying-glass{% else %}fa-briefcase{% endif %}"></i>
+            </span>
+            {% if is_search %}
+            <h2 class="mt-4 font-semibold">No jobs match your search</h2>
+            <p class="mt-1 text-sm text-muted">Try fewer words, a different spelling, or remove the location.</p>
+            <a href="{% url 'browse-jobs-page' 1 %}" class="mt-4 inline-flex text-sm font-semibold text-brand hover:text-brand-dark">See all jobs →</a>
+            {% else %}
+            <h2 class="mt-4 font-semibold">No open jobs right now</h2>
+            <p class="mt-1 text-sm text-muted">New roles are added every day. Check back soon.</p>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

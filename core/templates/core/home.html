@@ -1,0 +1,290 @@
+{% extends 'Base.html' %}
+
+{% block title %}CareerNest · Find your next job{% endblock %}
+
+{% block body %}
+{% url 'search-jobs' 1 as search_url %}
+{% url 'browse-jobs-page' 1 as jobs_url %}
+
+<!-- ================= HERO ================= -->
+<!-- Bootstrap: .hero-area > .container > .row > .col-lg-6 + .col-lg-6
+     Tailwind:  one grid that becomes 2 columns at lg -->
+<section class="overflow-hidden bg-surface">
+    <div class="mx-auto grid max-w-7xl items-center gap-14 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:px-8 lg:py-24">
+
+        <!-- Left: headline + search -->
+        <div>
+            <span class="inline-flex items-center gap-2 rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand">
+                <i class="fa-solid fa-bolt"></i> New jobs posted every day
+            </span>
+
+            <!-- Text sizes grow with the screen: text-4xl on phones, 5xl from sm, 6xl from lg -->
+            <h1 class="mt-5 text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
+                Find your career<br class="hidden sm:block"> to make a <span class="text-brand">better life</span>
+            </h1>
+            <p class="mt-5 max-w-xl text-lg leading-relaxed text-muted">
+                Browse jobs from companies that are hiring now, apply in one click and follow every step of your application.
+            </p>
+
+            <!-- Search box: stacked on phones, one row from sm -->
+            <form action="{{ search_url }}" method="get"
+                class="mt-8 flex flex-col gap-2 rounded-2xl bg-white p-2 shadow-xl shadow-brand/5 ring-1 ring-gray-200 sm:flex-row sm:items-center">
+                <label class="flex flex-1 items-center gap-3 px-4 py-2">
+                    <i class="fa-solid fa-magnifying-glass text-muted"></i>
+                    <span class="sr-only">What</span>
+                    <input name="keyword" type="text" placeholder="Job title, skill or company"
+                        class="w-full bg-transparent text-sm outline-none placeholder:text-gray-400">
+                </label>
+                <div class="hidden h-8 w-px bg-gray-200 sm:block"></div>
+                <label class="flex flex-1 items-center gap-3 px-4 py-2">
+                    <i class="fa-solid fa-location-dot text-muted"></i>
+                    <span class="sr-only">Where</span>
+                    <input name="location" type="text" placeholder="City or remote"
+                        class="w-full bg-transparent text-sm outline-none placeholder:text-gray-400">
+                </label>
+                <button type="submit"
+                    class="rounded-xl bg-brand px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-dark">
+                    Search
+                </button>
+            </form>
+
+            <!-- Popular keywords -->
+            <div class="mt-6 flex flex-wrap items-center gap-2 text-sm">
+                <span class="font-medium text-muted">Popular:</span>
+                <a href="{{ search_url }}?query=Python" class="rounded-full border border-gray-200 bg-white px-3 py-1 transition hover:border-brand hover:text-brand">Python</a>
+                <a href="{{ search_url }}?query=Django" class="rounded-full border border-gray-200 bg-white px-3 py-1 transition hover:border-brand hover:text-brand">Django</a>
+                <a href="{{ search_url }}?query=React" class="rounded-full border border-gray-200 bg-white px-3 py-1 transition hover:border-brand hover:text-brand">React</a>
+                <a href="{{ search_url }}?query=Frontend" class="rounded-full border border-gray-200 bg-white px-3 py-1 transition hover:border-brand hover:text-brand">Frontend</a>
+                <a href="{{ search_url }}?query=Android" class="rounded-full border border-gray-200 bg-white px-3 py-1 transition hover:border-brand hover:text-brand">Android</a>
+            </div>
+        </div>
+
+        <!-- Right: decorative stack of job cards (replaces the hero image + video popup).
+             aria-hidden: screen readers skip it because it's only decoration. -->
+        <div class="relative mx-auto hidden w-full max-w-md lg:block" aria-hidden="true">
+            <div class="absolute -top-10 -right-10 size-72 rounded-full bg-brand/10 blur-3xl"></div>
+
+            <div class="relative rotate-2 rounded-2xl bg-white p-6 shadow-xl ring-1 ring-gray-100">
+                <div class="flex items-center gap-4">
+                    <div class="grid size-12 place-items-center rounded-xl bg-brand text-lg font-bold text-white">N</div>
+                    <div>
+                        <p class="font-semibold">Senior Django Developer</p>
+                        <p class="text-sm text-muted">Nimbus Labs · Remote</p>
+                    </div>
+                </div>
+                <div class="mt-5 flex flex-wrap gap-2 text-xs font-medium">
+                    <span class="rounded-full bg-brand-soft px-3 py-1 text-brand">Full Time</span>
+                    <span class="rounded-full bg-gray-100 px-3 py-1 text-muted">₹18–24 LPA</span>
+                    <span class="rounded-full bg-gray-100 px-3 py-1 text-muted">Python · PostgreSQL</span>
+                </div>
+            </div>
+
+            <div class="relative -mt-3 ml-10 -rotate-3 rounded-2xl bg-white p-6 shadow-xl ring-1 ring-gray-100">
+                <div class="flex items-center gap-4">
+                    <div class="grid size-12 place-items-center rounded-xl bg-amber-400 text-lg font-bold text-white">P</div>
+                    <div>
+                        <p class="font-semibold">Frontend Engineer</p>
+                        <p class="text-sm text-muted">Pixelcraft · Bengaluru</p>
+                    </div>
+                </div>
+                <div class="mt-5 flex items-center justify-between">
+                    <span class="text-xs font-medium text-muted">Application status</span>
+                    <span class="rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-700">
+                        <i class="fa-solid fa-circle-check mr-1"></i>Interview scheduled
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= HOW IT WORKS (tabs) ================= -->
+<section class="bg-brand py-20 text-white">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+
+        <!-- Tab buttons. aria-selected:bg-white means "white background when aria-selected="true"".
+             The JS at the bottom only flips aria-selected; Tailwind handles the look. -->
+        <div class="flex justify-center">
+            <div class="inline-flex rounded-full bg-white/15 p-1.5" role="tablist">
+                <button type="button" role="tab" aria-selected="true" data-tab="candidates"
+                    class="rounded-full px-6 py-2.5 text-sm font-semibold transition aria-selected:bg-white aria-selected:text-brand aria-selected:shadow">
+                    For Candidates
+                </button>
+                <button type="button" role="tab" aria-selected="false" data-tab="employers"
+                    class="rounded-full px-6 py-2.5 text-sm font-semibold transition aria-selected:bg-white aria-selected:text-brand aria-selected:shadow">
+                    For Employers
+                </button>
+            </div>
+        </div>
+
+        <!-- Panel 1. Each step uses `group` so hovering the whole step animates its icon (group-hover:).
+             The panel wrapper only ever toggles `hidden`; the grid lives on the inner div.
+             Putting `grid` and `hidden` on the same element would make two display rules fight. -->
+        <div data-panel="candidates" role="tabpanel">
+        <div class="mt-14 grid gap-10 md:grid-cols-3">
+            <div class="group flex gap-5">
+                <div class="grid size-16 shrink-0 place-items-center rounded-full border border-dashed border-white/40 text-xl transition duration-300 group-hover:rotate-6 group-hover:scale-110 group-hover:border-solid group-hover:border-white group-hover:bg-white/10">
+                    <i class="fa-regular fa-user"></i>
+                </div>
+                <div>
+                    <h3 class="text-xl font-semibold">Register &amp; Profile</h3>
+                    <div class="my-3 h-px w-10 bg-white/80"></div>
+                    <p class="leading-relaxed text-white/85">Create a detailed profile. Highlight your skills and experience to stand out.</p>
+                </div>
+            </div>
+            <div class="group flex gap-5">
+                <div class="grid size-16 shrink-0 place-items-center rounded-full border border-dashed border-white/40 text-xl transition duration-300 group-hover:rotate-6 group-hover:scale-110 group-hover:border-solid group-hover:border-white group-hover:bg-white/10">
+                    <i class="fa-solid fa-magnifying-glass-chart"></i>
+                </div>
+                <div>
+                    <h3 class="text-xl font-semibold">Browse &amp; Apply</h3>
+                    <div class="my-3 h-px w-10 bg-white/80"></div>
+                    <p class="leading-relaxed text-white/85">Explore open positions and send an application with a single click.</p>
+                </div>
+            </div>
+            <div class="group flex gap-5">
+                <div class="grid size-16 shrink-0 place-items-center rounded-full border border-dashed border-white/40 text-xl transition duration-300 group-hover:rotate-6 group-hover:scale-110 group-hover:border-solid group-hover:border-white group-hover:bg-white/10">
+                    <i class="fa-regular fa-handshake"></i>
+                </div>
+                <div>
+                    <h3 class="text-xl font-semibold">Get Hired</h3>
+                    <div class="my-3 h-px w-10 bg-white/80"></div>
+                    <p class="leading-relaxed text-white/85">Get interview invites, accept offers and start your next chapter.</p>
+                </div>
+            </div>
+        </div>
+        </div>
+
+        <!-- Panel 2 starts hidden -->
+        <div data-panel="employers" role="tabpanel" class="hidden">
+        <div class="mt-14 grid gap-10 md:grid-cols-3">
+            <div class="group flex gap-5">
+                <div class="grid size-16 shrink-0 place-items-center rounded-full border border-dashed border-white/40 text-xl transition duration-300 group-hover:rotate-6 group-hover:scale-110 group-hover:border-solid group-hover:border-white group-hover:bg-white/10">
+                    <i class="fa-regular fa-building"></i>
+                </div>
+                <div>
+                    <h3 class="text-xl font-semibold">Create Company Profile</h3>
+                    <div class="my-3 h-px w-10 bg-white/80"></div>
+                    <p class="leading-relaxed text-white/85">Show your brand, your mission and what it's like to work with you.</p>
+                </div>
+            </div>
+            <div class="group flex gap-5">
+                <div class="grid size-16 shrink-0 place-items-center rounded-full border border-dashed border-white/40 text-xl transition duration-300 group-hover:rotate-6 group-hover:scale-110 group-hover:border-solid group-hover:border-white group-hover:bg-white/10">
+                    <i class="fa-solid fa-bullhorn"></i>
+                </div>
+                <div>
+                    <h3 class="text-xl font-semibold">Post Open Positions</h3>
+                    <div class="my-3 h-px w-10 bg-white/80"></div>
+                    <p class="leading-relaxed text-white/85">Describe the role and requirements to reach the right candidates.</p>
+                </div>
+            </div>
+            <div class="group flex gap-5">
+                <div class="grid size-16 shrink-0 place-items-center rounded-full border border-dashed border-white/40 text-xl transition duration-300 group-hover:rotate-6 group-hover:scale-110 group-hover:border-solid group-hover:border-white group-hover:bg-white/10">
+                    <i class="fa-solid fa-users-viewfinder"></i>
+                </div>
+                <div>
+                    <h3 class="text-xl font-semibold">Review &amp; Hire</h3>
+                    <div class="my-3 h-px w-10 bg-white/80"></div>
+                    <p class="leading-relaxed text-white/85">Shortlist applicants, schedule interviews and send offers.</p>
+                </div>
+            </div>
+        </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= JOB CATEGORIES ================= -->
+<section class="py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="mx-auto max-w-2xl text-center">
+            <p class="text-sm font-semibold uppercase tracking-wider text-brand">Job Categories</p>
+            <h2 class="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Choose your category</h2>
+            <p class="mt-4 text-muted">Jump straight to the roles that match your skills.</p>
+        </div>
+
+        <!-- Bootstrap: .col-lg-3 .col-md-6 .col-12  →  Tailwind: sm:grid-cols-2 lg:grid-cols-4 -->
+        <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <a href="{{ search_url }}?query=Frontend+Developer" class="group rounded-xl border border-dashed border-gray-200 bg-white p-8 text-center transition hover:-translate-y-1 hover:border-gray-300 hover:shadow-lg">
+                <span class="mx-auto grid size-16 place-items-center rounded-xl bg-brand/10 text-2xl text-brand transition group-hover:bg-brand group-hover:text-white"><i class="fa-solid fa-laptop-code"></i></span>
+                <h3 class="mt-5 font-medium transition group-hover:text-brand">Frontend Developer</h3>
+            </a>
+            <a href="{{ search_url }}?query=Backend+Developer" class="group rounded-xl border border-dashed border-gray-200 bg-white p-8 text-center transition hover:-translate-y-1 hover:border-gray-300 hover:shadow-lg">
+                <span class="mx-auto grid size-16 place-items-center rounded-xl bg-brand/10 text-2xl text-brand transition group-hover:bg-brand group-hover:text-white"><i class="fa-solid fa-database"></i></span>
+                <h3 class="mt-5 font-medium transition group-hover:text-brand">Backend Developer</h3>
+            </a>
+            <a href="{{ search_url }}?query=UI+Designer" class="group rounded-xl border border-dashed border-gray-200 bg-white p-8 text-center transition hover:-translate-y-1 hover:border-gray-300 hover:shadow-lg">
+                <span class="mx-auto grid size-16 place-items-center rounded-xl bg-brand/10 text-2xl text-brand transition group-hover:bg-brand group-hover:text-white"><i class="fa-solid fa-layer-group"></i></span>
+                <h3 class="mt-5 font-medium transition group-hover:text-brand">UI/UX Designer</h3>
+            </a>
+            <a href="{{ search_url }}?query=Data+Scientist" class="group rounded-xl border border-dashed border-gray-200 bg-white p-8 text-center transition hover:-translate-y-1 hover:border-gray-300 hover:shadow-lg">
+                <span class="mx-auto grid size-16 place-items-center rounded-xl bg-brand/10 text-2xl text-brand transition group-hover:bg-brand group-hover:text-white"><i class="fa-solid fa-chart-column"></i></span>
+                <h3 class="mt-5 font-medium transition group-hover:text-brand">Data Scientist</h3>
+            </a>
+            <a href="{{ search_url }}?query=DevOps+Engineer" class="group rounded-xl border border-dashed border-gray-200 bg-white p-8 text-center transition hover:-translate-y-1 hover:border-gray-300 hover:shadow-lg">
+                <span class="mx-auto grid size-16 place-items-center rounded-xl bg-brand/10 text-2xl text-brand transition group-hover:bg-brand group-hover:text-white"><i class="fa-solid fa-cloud"></i></span>
+                <h3 class="mt-5 font-medium transition group-hover:text-brand">DevOps Engineer</h3>
+            </a>
+            <a href="{{ search_url }}?query=Android+Developer" class="group rounded-xl border border-dashed border-gray-200 bg-white p-8 text-center transition hover:-translate-y-1 hover:border-gray-300 hover:shadow-lg">
+                <span class="mx-auto grid size-16 place-items-center rounded-xl bg-brand/10 text-2xl text-brand transition group-hover:bg-brand group-hover:text-white"><i class="fa-brands fa-android"></i></span>
+                <h3 class="mt-5 font-medium transition group-hover:text-brand">Android Developer</h3>
+            </a>
+            <a href="{{ search_url }}?query=Machine+Learning+Engineer" class="group rounded-xl border border-dashed border-gray-200 bg-white p-8 text-center transition hover:-translate-y-1 hover:border-gray-300 hover:shadow-lg">
+                <span class="mx-auto grid size-16 place-items-center rounded-xl bg-brand/10 text-2xl text-brand transition group-hover:bg-brand group-hover:text-white"><i class="fa-solid fa-gears"></i></span>
+                <h3 class="mt-5 font-medium transition group-hover:text-brand">Machine Learning Engineer</h3>
+            </a>
+            <a href="{{ search_url }}?query=Cybersecurity" class="group rounded-xl border border-dashed border-gray-200 bg-white p-8 text-center transition hover:-translate-y-1 hover:border-gray-300 hover:shadow-lg">
+                <span class="mx-auto grid size-16 place-items-center rounded-xl bg-brand/10 text-2xl text-brand transition group-hover:bg-brand group-hover:text-white"><i class="fa-solid fa-shield-halved"></i></span>
+                <h3 class="mt-5 font-medium transition group-hover:text-brand">Cybersecurity Specialist</h3>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- ================= RECENT JOBS ================= -->
+<section class="bg-surface py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="mx-auto max-w-2xl text-center">
+            <p class="text-sm font-semibold uppercase tracking-wider text-brand">Hot Jobs</p>
+            <h2 class="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Browse recent jobs</h2>
+            <p class="mt-4 text-muted">The newest openings from verified companies.</p>
+        </div>
+
+        {% if jobs %}
+        <div class="mt-12 grid gap-6 lg:grid-cols-2">
+            {% for job in jobs %}
+            {% include 'components/job_card.html' %}
+            {% endfor %}
+        </div>
+
+        <div class="mt-12 text-center">
+            <a href="{{ jobs_url|default:'#' }}"
+                class="group inline-flex items-center gap-3 rounded-lg bg-brand px-8 py-4 text-sm font-semibold uppercase tracking-wide text-white shadow-md transition hover:-translate-y-0.5 hover:bg-brand-dark hover:shadow-lg">
+                View all jobs <i class="fa-solid fa-arrow-right transition group-hover:translate-x-1"></i>
+            </a>
+        </div>
+        {% else %}
+        <!-- Empty state (you'll see this until Phase 7, when jobs exist) -->
+        <div class="mx-auto mt-12 max-w-md rounded-2xl border border-dashed border-gray-300 bg-white px-6 py-12 text-center">
+            <span class="mx-auto grid size-14 place-items-center rounded-full bg-brand-soft text-xl text-brand"><i class="fa-solid fa-briefcase"></i></span>
+            <h3 class="mt-4 font-semibold">No jobs posted yet</h3>
+            <p class="mt-1 text-sm text-muted">Check back soon. New roles are added every day.</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block js %}
+<script>
+    // Tabs: flip aria-selected on the buttons and `hidden` on the panels.
+    // All the styling comes from the aria-selected: classes in the HTML.
+    document.querySelectorAll('[data-tab]').forEach((tab) => {
+        tab.addEventListener('click', () => {
+            document.querySelectorAll('[data-tab]').forEach((t) =>
+                t.setAttribute('aria-selected', String(t === tab)));
+            document.querySelectorAll('[data-panel]').forEach((panel) =>
+                panel.classList.toggle('hidden', panel.dataset.panel !== tab.dataset.tab));
+        });
+    });
+</script>
+{% endblock %}

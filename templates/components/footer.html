@@ -1,0 +1,84 @@
+{% url 'browse-jobs-page' 1 as jobs_url %}
+{% url 'register-page' as register_url %}
+{% url 'register-company-page' as register_company_url %}
+{% url 'dashboard-page' as candidate_dashboard_url %}
+{% url 'post-job-page' as post_job_url %}
+{% url 'browse-candidates-page' 1 as candidates_url %}
+{% url 'browse-companies-page' 1 as companies_url %}
+{% url 'company-dashboard-manage-jobs' 1 as company_dashboard_url %}
+{% url 'contact-us-page' as contact_url %}
+
+<footer class="bg-ink text-gray-400">
+    <!--
+      Bootstrap: .row with .col-lg-4 .col-md-6 .col-12 columns
+      Tailwind:  a CSS grid. 1 column on phones, 2 from md (768px), 4 from lg (1024px).
+    -->
+    <div class="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-2 lg:grid-cols-4 lg:px-8">
+
+        <!-- About -->
+        <div>
+            <a href="{% url 'home-page' %}" class="flex items-center gap-2 text-xl font-extrabold tracking-tight text-white">
+                <span class="grid size-9 place-items-center rounded-lg bg-brand text-base"><i class="fa-solid fa-briefcase"></i></span>
+                CareerNest
+            </a>
+            <p class="mt-4 text-sm leading-relaxed">
+                CareerNest connects developers and companies. Discover jobs, show your skills and build your career.
+            </p>
+            <!-- Social icons: replace # with your real profile links -->
+            <ul class="mt-6 flex gap-3">
+                <li><a href="#" aria-label="LinkedIn" class="grid size-9 place-items-center rounded-full bg-white/10 text-white transition hover:bg-brand"><i class="fa-brands fa-linkedin-in"></i></a></li>
+                <li><a href="#" aria-label="GitHub" class="grid size-9 place-items-center rounded-full bg-white/10 text-white transition hover:bg-brand"><i class="fa-brands fa-github"></i></a></li>
+                <li><a href="#" aria-label="X" class="grid size-9 place-items-center rounded-full bg-white/10 text-white transition hover:bg-brand"><i class="fa-brands fa-x-twitter"></i></a></li>
+                <li><a href="#" aria-label="Instagram" class="grid size-9 place-items-center rounded-full bg-white/10 text-white transition hover:bg-brand"><i class="fa-brands fa-instagram"></i></a></li>
+            </ul>
+        </div>
+
+        <!-- For candidates -->
+        <div>
+            <h3 class="text-sm font-semibold uppercase tracking-wider text-white">For Candidates</h3>
+            <ul class="mt-4 space-y-3 text-sm">
+                <li><a href="{{ jobs_url|default:'#' }}" class="transition hover:text-white">Browse Jobs</a></li>
+                <li><a href="{{ companies_url|default:'#' }}" class="transition hover:text-white">Browse Companies</a></li>
+                <li><a href="{{ register_url|default:'#' }}" class="transition hover:text-white">Create Profile</a></li>
+                {% if user.is_authenticated and user.user_type == 'candidate' %}
+                <li><a href="{{ candidate_dashboard_url|default:'#' }}" class="transition hover:text-white">My Applications</a></li>
+                {% endif %}
+            </ul>
+        </div>
+
+        <!-- For employers -->
+        <div>
+            <h3 class="text-sm font-semibold uppercase tracking-wider text-white">For Employers</h3>
+            <ul class="mt-4 space-y-3 text-sm">
+                <li><a href="{{ post_job_url|default:'#' }}" class="transition hover:text-white">Post a Job</a></li>
+                <li><a href="{{ candidates_url|default:'#' }}" class="transition hover:text-white">Browse Candidates</a></li>
+                <li><a href="{{ register_company_url|default:'#' }}" class="transition hover:text-white">Register Company</a></li>
+                {% if user.is_authenticated and user.user_type == 'company' %}
+                <li><a href="{{ company_dashboard_url|default:'#' }}" class="transition hover:text-white">Company Dashboard</a></li>
+                {% endif %}
+            </ul>
+        </div>
+
+        <!-- Contact (placeholder details: change them to yours) -->
+        <div>
+            <h3 class="text-sm font-semibold uppercase tracking-wider text-white">Get in Touch</h3>
+            <ul class="mt-4 space-y-3 text-sm">
+                <li class="flex gap-3"><i class="fa-solid fa-location-dot mt-0.5 text-brand"></i>Your City, India</li>
+                <li class="flex gap-3"><i class="fa-solid fa-envelope mt-0.5 text-brand"></i>support@example.com</li>
+                <li><a href="{{ contact_url|default:'#' }}" class="inline-flex items-center gap-2 font-semibold text-white transition hover:text-brand">Contact us <i class="fa-solid fa-arrow-right text-xs"></i></a></li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Bottom bar: stacked on phones, side by side from sm (640px) -->
+    <div class="border-t border-white/10">
+        <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-6 text-sm sm:flex-row sm:px-6 lg:px-8">
+            <p>&copy; {% now "Y" %} CareerNest. All rights reserved.</p>
+            <ul class="flex gap-6">
+                <li><a href="#" class="transition hover:text-white">Terms</a></li>
+                <li><a href="#" class="transition hover:text-white">Privacy</a></li>
+                <li><a href="{{ contact_url|default:'#' }}" class="transition hover:text-white">Contact</a></li>
+            </ul>
+        </div>
+    </div>
+</footer>

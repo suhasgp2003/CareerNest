@@ -1,0 +1,60 @@
+{% extends 'Base.html' %}
+
+{% block title %}Companies · CareerNest{% endblock %}
+
+{% block body %}
+<section class="border-b border-gray-100 bg-surface">
+    <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+                <p class="text-sm font-semibold uppercase tracking-wider text-brand">Companies</p>
+                <h1 class="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Companies hiring on CareerNest</h1>
+                <p class="mt-2 text-muted">
+                    {{ page.paginator.count }} compan{{ page.paginator.count|pluralize:"y,ies" }}{% if q %} matching “{{ q }}”{% endif %}{% if location %} in “{{ location }}”{% endif %}
+                </p>
+            </div>
+
+            <!-- A GET form: the filters go into the URL (?q=...&location=pune), so you can bookmark or share it -->
+            <form method="get" action="{% url 'browse-companies-page' 1 %}" role="search"
+                class="flex w-full flex-col gap-2 rounded-xl bg-white p-1.5 ring-1 ring-gray-200 sm:flex-row sm:items-center lg:max-w-xl">
+                <label class="flex flex-1 items-center gap-3 px-3 py-2 sm:py-0">
+                    <i class="fa-solid fa-magnifying-glass text-muted"></i>
+                    <span class="sr-only">Company name</span>
+                    <input name="q" value="{{ q }}" type="search" placeholder="Company name"
+                        class="w-full bg-transparent text-sm outline-none placeholder:text-gray-400">
+                </label>
+                <div class="hidden h-6 w-px bg-gray-200 sm:block"></div>
+                <label class="flex flex-1 items-center gap-3 px-3 py-2 sm:py-0">
+                    <i class="fa-solid fa-location-dot text-muted"></i>
+                    <span class="sr-only">Location</span>
+                    <input name="location" value="{{ location }}" type="text" placeholder="Filter by city"
+                        class="w-full bg-transparent text-sm outline-none placeholder:text-gray-400">
+                </label>
+                {% if q or location %}
+                <a href="{% url 'browse-companies-page' 1 %}" class="px-3 py-2 text-center text-sm text-muted hover:text-ink">Clear</a>
+                {% endif %}
+                <button class="rounded-lg bg-brand px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-dark">Filter</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+<section class="py-12">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {% if companies %}
+        <div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+            {% for company in companies %}
+            {% include 'components/company_card.html' %}
+            {% endfor %}
+        </div>
+        {% include 'components/pagination.html' with url_name='browse-companies-page' %}
+        {% else %}
+        <div class="mx-auto max-w-md rounded-2xl border border-dashed border-gray-300 bg-white px-6 py-12 text-center">
+            <span class="mx-auto grid size-14 place-items-center rounded-full bg-brand-soft text-xl text-brand"><i class="fa-regular fa-building"></i></span>
+            <h2 class="mt-4 font-semibold">No companies found</h2>
+            <p class="mt-1 text-sm text-muted">{% if q or location %}Try another name or city.{% else %}Companies will appear here once they're approved.{% endif %}</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

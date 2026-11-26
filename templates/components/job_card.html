@@ -1,0 +1,50 @@
+{% comment %}
+  One job card, reused by the home page and (later) Browse Jobs and Search.
+  Usage: {% for job in jobs %}{% include 'components/job_card.html' %}{% endfor %}
+  This replaces the theme's .single-job / .job-image / .job-content / .job-button CSS.
+{% endcomment %}
+{% load humanize %}
+{% url 'job-details-page' job.job_id as detail_url %}
+
+<article class="flex gap-5 rounded-xl border border-gray-200 bg-white p-6 transition hover:border-brand/30 hover:shadow-lg">
+
+    <!-- Company logo, or the company's first letter when there's no logo -->
+    {% if job.company.profile_picture %}
+    <img src="{{ job.company.profile_picture.url }}" alt="{{ job.company.company_display_name }} logo"
+        class="size-16 shrink-0 rounded-lg border border-gray-100 object-contain p-1">
+    {% else %}
+    <div class="grid size-16 shrink-0 place-items-center rounded-lg bg-brand-soft text-2xl font-bold text-brand">
+        {{ job.company.company_display_name|first|upper }}
+    </div>
+    {% endif %}
+
+    <!-- min-w-0 lets long titles shrink and wrap inside a flex row instead of overflowing -->
+    <div class="min-w-0 flex-1">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+            <h3 class="text-lg font-semibold leading-snug">
+                <a href="{{ detail_url|default:'#' }}" class="hover:text-brand">{{ job.title }}</a>
+            </h3>
+            <span class="rounded-full bg-brand-soft px-3 py-1 text-xs font-medium text-brand">{{ job.get_job_type_display }}</span>
+        </div>
+        <p class="mt-1 text-sm font-medium text-muted">{{ job.company.company_display_name }}</p>
+
+        <!-- line-clamp-3 is built into Tailwind. The original needed 9 lines of -webkit-box CSS for this. -->
+        <p class="mt-3 line-clamp-3 text-sm leading-relaxed text-muted">{{ job.job_description|striptags }}</p>
+
+        <ul class="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted">
+            <li><i class="fa-solid fa-location-dot mr-1.5 text-brand"></i>{{ job.location }}</li>
+            <li><i class="fa-solid fa-indian-rupee-sign mr-1.5 text-brand"></i>{{ job.min_salary|intcomma }} – {{ job.max_salary|intcomma }}</li>
+            {% if job.company.website %}
+            <li class="min-w-0 truncate">
+                <i class="fa-solid fa-globe mr-1.5 text-brand"></i>
+                <a href="{{ job.company.website }}" target="_blank" rel="noopener" class="hover:text-brand">{{ job.company.website|cut:"https://"|cut:"http://"|cut:"www." }}</a>
+            </li>
+            {% endif %}
+        </ul>
+
+        <a href="{{ detail_url|default:'#' }}"
+            class="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-brand hover:text-brand-dark">
+            View &amp; apply <i class="fa-solid fa-arrow-right text-xs"></i>
+        </a>
+    </div>
+</article>

@@ -1,0 +1,65 @@
+{% extends 'Base.html' %}
+
+{% block title %}Candidates · CareerNest{% endblock %}
+
+{% block body %}
+<section class="border-b border-gray-100 bg-surface">
+    <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <p class="text-sm font-semibold uppercase tracking-wider text-brand">Candidates</p>
+        <h1 class="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Find your next hire</h1>
+        <p class="mt-2 text-muted">{{ page.paginator.count }} candidate{{ page.paginator.count|pluralize }} match{{ page.paginator.count|pluralize:"es," }}</p>
+
+        <!-- Two filters side by side from sm; stacked on phones -->
+        <form method="get" action="{% url 'browse-candidates-page' 1 %}" role="search"
+            class="mt-6 flex flex-col gap-2 rounded-xl bg-white p-1.5 ring-1 ring-gray-200 sm:flex-row sm:items-center lg:max-w-3xl">
+            <label class="flex flex-[2] items-center gap-3 px-3 py-2 sm:py-0">
+                <i class="fa-solid fa-magnifying-glass text-muted"></i>
+                <span class="sr-only">Name, title or skill</span>
+                <input name="q" value="{{ q }}" type="search" placeholder="Name, title or skill"
+                    class="w-full bg-transparent text-sm outline-none placeholder:text-gray-400">
+            </label>
+            <div class="hidden h-6 w-px bg-gray-200 sm:block"></div>
+            <label class="flex flex-1 items-center gap-3 px-3 py-2 sm:py-0">
+                <i class="fa-solid fa-location-dot text-muted"></i>
+                <span class="sr-only">Location</span>
+                <input name="location" value="{{ location }}" type="text" placeholder="City"
+                    class="w-full bg-transparent text-sm outline-none placeholder:text-gray-400">
+            </label>
+            <div class="hidden h-6 w-px bg-gray-200 sm:block"></div>
+            <label class="flex items-center gap-3 px-3 py-2 sm:py-0">
+                <i class="fa-solid fa-signal text-muted"></i>
+                <span class="sr-only">Experience</span>
+                <select name="exp" class="bg-transparent py-2 text-sm outline-none">
+                    <option value="">Any experience</option>
+                    {% for value, label in experience_choices %}
+                    <option value="{{ value }}" {% if value == exp %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            {% if q or location or exp %}
+            <a href="{% url 'browse-candidates-page' 1 %}" class="px-3 py-2 text-center text-sm text-muted hover:text-ink">Clear</a>
+            {% endif %}
+            <button class="rounded-lg bg-brand px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-dark">Filter</button>
+        </form>
+    </div>
+</section>
+
+<section class="py-12">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {% if candidates %}
+        <div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+            {% for candidate in candidates %}
+            {% include 'components/candidate_card.html' %}
+            {% endfor %}
+        </div>
+        {% include 'components/pagination.html' with url_name='browse-candidates-page' %}
+        {% else %}
+        <div class="mx-auto max-w-md rounded-2xl border border-dashed border-gray-300 bg-white px-6 py-12 text-center">
+            <span class="mx-auto grid size-14 place-items-center rounded-full bg-brand-soft text-xl text-brand"><i class="fa-regular fa-user"></i></span>
+            <h2 class="mt-4 font-semibold">No candidates found</h2>
+            <p class="mt-1 text-sm text-muted">Try a different city or experience level.</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends 'dashboards/base_dashboard.html' %}
+
+{% block title %}Notifications · CareerNest{% endblock %}
+
+{% block dashboard_content %}
+<div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+        <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Notifications</h1>
+        <p class="mt-1 text-muted">Updates about your applications and jobs.</p>
+    </div>
+    {% if unread_notifications %}
+    <form method="post" action="{% url 'notifications-mark-all-read' %}">
+        {% csrf_token %}
+        <button type="submit" class="rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold hover:border-brand hover:text-brand">
+            <i class="fa-solid fa-check-double mr-1.5"></i>Mark all as read
+        </button>
+    </form>
+    {% endif %}
+</div>
+
+{% if notifications %}
+<!-- divide-y draws a line between each item, so you don't need a border on every row -->
+<ul class="mt-8 divide-y divide-gray-100 overflow-hidden rounded-2xl bg-white ring-1 ring-gray-200">
+    {% for n in notifications %}
+    <li class="flex gap-4 p-5 sm:p-6 {% if not n.is_read %}bg-brand-soft/40{% endif %}">
+        <span class="grid size-10 shrink-0 place-items-center rounded-full
+            {% if 'offer' in n.title|lower %}bg-green-50 text-green-600
+            {% elif 'interview' in n.title|lower %}bg-amber-50 text-amber-600
+            {% elif 'shortlisted' in n.title|lower %}bg-indigo-50 text-indigo-600
+            {% else %}bg-brand-soft text-brand{% endif %}">
+            <i class="{% if 'offer' in n.title|lower %}fa-solid fa-trophy{% elif 'interview' in n.title|lower %}fa-regular fa-calendar{% elif 'new application' in n.title|lower %}fa-regular fa-paper-plane{% else %}fa-regular fa-bell{% endif %}"></i>
+        </span>
+
+        <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+                <h2 class="font-semibold">{{ n.title }}</h2>
+                {% if not n.is_read %}
+                <span class="rounded-full bg-brand px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">New</span>
+                {% endif %}
+            </div>
+            {% if n.message %}
+            <!-- whitespace-pre-line keeps the line breaks in messages like "Feedback: ..." -->
+            <p class="mt-1 whitespace-pre-line text-sm leading-relaxed text-muted">{{ n.message }}</p>
+            {% endif %}
+            <div class="mt-2 flex flex-wrap items-center gap-4 text-xs text-muted">
+                <span title="{{ n.created_at|date:'j M Y, g:i A' }}">{{ n.created_at|timesince }} ago</span>
+                {% if n.link %}
+                <a href="{{ n.link }}" class="font-semibold text-brand hover:text-brand-dark">Open <i class="fa-solid fa-arrow-right ml-0.5"></i></a>
+                {% endif %}
+            </div>
+        </div>
+    </li>
+    {% endfor %}
+</ul>
+
+{% include 'components/pagination.html' with url_name='notifications-page' %}
+
+{% else %}
+<div class="mt-8 rounded-2xl border border-dashed border-gray-300 bg-white px-6 py-12 text-center">
+    <span class="mx-auto grid size-14 place-items-center rounded-full bg-brand-soft text-xl text-brand"><i class="fa-regular fa-bell"></i></span>
+    <h2 class="mt-4 font-semibold">You're all caught up</h2>
+    <p class="mt-1 text-sm text-muted">We'll let you know when something happens.</p>
+</div>
+{% endif %}
+{% endblock %}

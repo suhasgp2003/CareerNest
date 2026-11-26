@@ -1,0 +1,82 @@
+{% extends 'Base.html' %}
+
+{% block title %}{% if job %}Edit job{% else %}Post a job{% endif %} · CareerNest{% endblock %}
+
+{% block body %}
+<section class="bg-surface px-4 py-12 sm:py-16">
+    <div class="mx-auto max-w-3xl">
+
+        <div class="text-center">
+            <h1 class="text-3xl font-bold tracking-tight">{% if job %}Edit “{{ job.title }}”{% else %}Post a new job{% endif %}</h1>
+            <p class="mt-2 text-muted">
+                {% if job %}Changes show up on the job page straight away.{% else %}It goes live as soon as you publish it.{% endif %}
+            </p>
+        </div>
+
+        <form method="post" novalidate class="mt-8 space-y-6">
+            {% csrf_token %}
+
+            {% if form.errors %}
+            <div role="alert" class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+                <p class="font-semibold">Please fix the errors below.</p>
+                {% for error in form.non_field_errors %}<p class="mt-1">{{ error }}</p>{% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- ============ BASICS ============ -->
+            <div class="rounded-2xl bg-white p-6 ring-1 ring-gray-200 sm:p-8">
+                <h2 class="text-lg font-semibold">The basics</h2>
+                <div class="mt-6 grid gap-5 sm:grid-cols-2">
+                    {% include 'components/form_field.html' with field=form.title wide=True %}
+                    {% include 'components/form_field.html' with field=form.category %}
+                    {% include 'components/form_field.html' with field=form.job_type %}
+                    {% include 'components/form_field.html' with field=form.location %}
+                    {% include 'components/form_field.html' with field=form.vacancy label="Openings" %}
+                    {% include 'components/form_field.html' with field=form.experience label="Experience needed" wide=True %}
+                </div>
+            </div>
+
+            <!-- ============ SALARY & DATES ============ -->
+            <div class="rounded-2xl bg-white p-6 ring-1 ring-gray-200 sm:p-8">
+                <h2 class="text-lg font-semibold">Salary &amp; dates</h2>
+                <p class="mt-1 text-sm text-muted">
+                    After the application deadline nobody new can apply, but you can keep interviewing.
+                    On the closing date the job is closed for good.
+                </p>
+                <div class="mt-6 grid gap-5 sm:grid-cols-2">
+                    {% include 'components/form_field.html' with field=form.min_salary %}
+                    {% include 'components/form_field.html' with field=form.max_salary %}
+                    {% include 'components/form_field.html' with field=form.application_deadline %}
+                    {% include 'components/form_field.html' with field=form.terminate_at %}
+                </div>
+            </div>
+
+            <!-- ============ DETAILS ============ -->
+            <div class="rounded-2xl bg-white p-6 ring-1 ring-gray-200 sm:p-8">
+                <h2 class="text-lg font-semibold">Job details</h2>
+                <p class="mt-1 text-sm text-muted">Put each responsibility, requirement or benefit on its own line.</p>
+                <div class="mt-6 grid gap-5 sm:grid-cols-2">
+                    {% include 'components/form_field.html' with field=form.skills label="Key skills" wide=True %}
+                    {% include 'components/form_field.html' with field=form.job_description label="Description" wide=True %}
+                    {% include 'components/form_field.html' with field=form.responsibilities wide=True %}
+                    {% include 'components/form_field.html' with field=form.requirements wide=True %}
+                    {% include 'components/form_field.html' with field=form.benefits wide=True %}
+                    {% include 'components/form_field.html' with field=form.map_url label="Google Maps embed link (optional)" wide=True %}
+                </div>
+            </div>
+
+            <!-- Buttons -->
+            <div class="flex flex-col-reverse items-center gap-3 sm:flex-row sm:justify-end">
+                {% if job %}
+                <a href="{% url 'job-details-page' job.job_id %}"
+                    class="w-full rounded-lg px-6 py-3 text-center text-sm font-semibold text-ink hover:bg-gray-100 sm:w-auto">Cancel</a>
+                {% endif %}
+                <button type="submit"
+                    class="w-full rounded-lg bg-brand px-8 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-dark focus:outline-none focus:ring-2 focus:ring-brand/40 focus:ring-offset-2 sm:w-auto">
+                    {% if job %}Save changes{% else %}Publish job{% endif %}
+                </button>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}CareerNest{% endblock %}</title>
+
+    <!-- Font: Inter, same as the original theme -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Icons: Font Awesome replaces LineIcons (one icon set for the whole site) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <!-- Tailwind output. Replaces bootstrap.min.css, main.css, animate.css, tiny-slider.css and glightbox.css -->
+    <link rel="stylesheet" href="{% static 'css/output.css' %}">
+    {% block css %}{% endblock %}
+</head>
+
+<!-- flex + min-h-screen + flex-1 on <main> keeps the footer at the bottom on short pages -->
+<body class="flex min-h-screen flex-col bg-white font-sans text-ink antialiased">
+
+    {% include 'components/navbar.html' %}
+
+    {% if messages %}
+    <div class="mx-auto mt-4 w-full max-w-7xl space-y-2 px-4 sm:px-6 lg:px-8">
+        {% for message in messages %}
+        <!-- Tailwind only generates classes it can see written out in full,
+             so pick whole class names with if/elif instead of building "bg-[tag]-50". -->
+        <div role="alert" class="rounded-lg border px-4 py-3 text-sm
+            {% if message.level_tag == 'success' %}border-green-200 bg-green-50 text-green-800
+            {% elif message.level_tag == 'error' %}border-red-200 bg-red-50 text-red-800
+            {% elif message.level_tag == 'warning' %}border-amber-200 bg-amber-50 text-amber-800
+            {% else %}border-blue-200 bg-blue-50 text-blue-800{% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <main class="flex-1">
+        {% block body %}{% endblock %}
+    </main>
+
+    {# Pages like dashboards can hide the footer by defining an empty "footer" block. #}
+    {# This is a Django comment. Django still runs template tags inside HTML comments, so use this style when a comment mentions a tag. #}
+    {% block footer %}
+    {% include 'components/footer.html' %}
+    {% endblock %}
+
+    <script src="{% static 'js/main.js' %}"></script>
+    {% block js %}{% endblock %}
+</body>
+
+</html>

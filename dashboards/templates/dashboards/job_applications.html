@@ -1,0 +1,186 @@
+{% extends 'dashboards/base_dashboard.html' %}
+
+{% block title %}Applicants · {{ job.title }} · CareerNest{% endblock %}
+
+{% block dashboard_content %}
+<a href="{% url 'company-dashboard-manage-jobs' 1 %}" class="inline-flex items-center gap-2 text-sm font-medium text-muted hover:text-brand">
+    <i class="fa-solid fa-arrow-left text-xs"></i> My jobs
+</a>
+
+<!-- Job header -->
+<div class="mt-4 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div class="min-w-0">
+        <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">{{ job.title }}</h1>
+        <p class="mt-1 text-muted">
+            {{ job.get_status_display }} · applications close {{ job.application_deadline|date:"j M Y" }} · job closes {{ job.terminate_at|date:"j M Y" }}
+        </p>
+    </div>
+    <div class="flex gap-2">
+        <a href="{% url 'job-details-page' job.job_id %}" class="rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold hover:border-brand hover:text-brand">View job</a>
+        {% if user.company.is_verified %}
+        <a href="{% url 'edit-job-page' job.job_id %}" class="rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold hover:border-brand hover:text-brand">Edit</a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- ============ TABS ============ -->
+<!-- Plain links with ?tab=... ; overflow-x-auto lets the row scroll sideways on phones -->
+<nav class="mt-6 flex gap-2 overflow-x-auto pb-1" aria-label="Filter applicants">
+    {% for value, label, count in tabs %}
+    <a href="?tab={{ value }}" {% if value == tab %}aria-current="page"{% endif %}
+        class="flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition
+        {% if value == tab %}bg-brand text-white shadow-sm{% else %}bg-white text-muted ring-1 ring-gray-200 hover:text-ink{% endif %}">
+        {{ label }}
+        <span class="rounded-full px-2 py-0.5 text-xs {% if value == tab %}bg-white/20{% else %}bg-gray-100{% endif %}">{{ count }}</span>
+    </a>
+    {% endfor %}
+</nav>
+
+<!-- ============ REJECT ALL (only on a tab that has rejectable applicants) ============ -->
+{% if can_reject_all %}
+{% for value, label, count in tabs %}{% if value == tab %}
+<!-- <details> opens and closes by itself, no JS. "group" + group-open: rotates the chevron when it's open -->
+<details class="group mt-4 rounded-xl bg-white ring-1 ring-red-100">
+    <summary class="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-semibold text-red-600 [&::-webkit-details-marker]:hidden">
+        <span><i class="fa-solid fa-user-xmark mr-2"></i>Reject all {{ count }} in “{{ label }}”</span>
+        <i class="fa-solid fa-chevron-down text-xs transition group-open:rotate-180"></i>
+    </summary>
+    <form method="post" action="{% url 'reject-all' job.job_id %}" class="space-y-3 border-t border-red-100 px-4 py-4">
+        {% csrf_token %}
+        <input type="hidden" name="status" value="{{ tab }}">
+        <label for="reject-all-reason" class="block text-sm font-medium">Reason sent to every candidate (optional)</label>
+        <textarea id="reject-all-reason" name="rejection_reason" rows="2"
+            class="block w-full rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm focus:border-red-400 focus:outline-none focus:ring-2 focus:ring-red-100"
+            placeholder="e.g. We've filled this position. Thank you for applying!"></textarea>
+        <button type="submit" class="rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-700">
+            Reject {{ count }} application{{ count|pluralize }}
+        </button>
+    </form>
+</details>
+{% endif %}{% endfor %}
+{% endif %}
+
+<!-- ============ APPLICANT CARDS ============ -->
+<div class="mt-6 space-y-4">
+    {% for application in applications %}
+    {% with cand=application.candidate %}
+    {% url 'candidate-public-profile-page' cand.username as profile_url %}
+    <article class="rounded-2xl bg-white p-5 ring-1 ring-gray-200 sm:p-6">
+
+        <!-- Who -->
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-start">
+            {% if cand.profile_picture %}
+            <img src="{{ cand.profile_picture.url }}" alt="" class="size-12 shrink-0 rounded-full object-cover">
+            {% else %}
+            <span class="grid size-12 shrink-0 place-items-center rounded-full bg-brand-soft text-lg font-bold text-brand">{{ cand.user.first_name|first|upper|default:"?" }}</span>
+            {% endif %}
+
+            <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                    <h2 class="font-semibold">
+                        {% if profile_url %}<a href="{{ profile_url }}" class="hover:text-brand">{{ cand.user.get_full_name|default:cand.username }}</a>
+                        {% else %}{{ cand.user.get_full_name|default:cand.username }}{% endif %}
+                    </h2>
+                    {% include 'components/application_status_badge.html' with status=application.status label=application.get_status_display %}
+                </div>
+                <p class="text-sm text-muted">{{ cand.job_title|default:"Candidate" }}{% if cand.location %} · {{ cand.location }}{% endif %}</p>
+                <ul class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">
+                    <li class="truncate"><i class="fa-regular fa-envelope mr-1.5 text-brand"></i>{{ cand.user.email }}</li>
+                    <li><i class="fa-solid fa-phone mr-1.5 text-brand"></i>{{ cand.user.phone_no }}</li>
+                    <li><i class="fa-regular fa-clock mr-1.5 text-brand"></i>Applied {{ application.applied_at|date:"j M Y" }}</li>
+                </ul>
+            </div>
+
+            {% if cand.resume %}
+            <a href="{{ cand.resume.url }}" target="_blank"
+                class="inline-flex shrink-0 items-center gap-2 rounded-lg border border-gray-200 px-4 py-2 text-sm font-semibold hover:border-brand hover:text-brand">
+                <i class="fa-regular fa-file-pdf"></i> Resume
+            </a>
+            {% endif %}
+        </div>
+
+        {% if application.cover_letter %}
+        <details class="group mt-4">
+            <summary class="cursor-pointer list-none text-sm font-medium text-brand [&::-webkit-details-marker]:hidden">
+                <i class="fa-solid fa-chevron-right mr-1 text-xs transition group-open:rotate-90"></i>Read cover letter
+            </summary>
+            <p class="mt-2 whitespace-pre-line rounded-xl bg-surface p-4 text-sm leading-relaxed text-muted">{{ application.cover_letter }}</p>
+        </details>
+        {% endif %}
+
+        {% if application.status == 'interview_scheduled' and application.interview_date %}
+        <div class="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+            <p class="font-semibold"><i class="fa-regular fa-calendar mr-1.5"></i>Interview on {{ application.interview_date|date:"l, j M Y \a\t g:i A" }}</p>
+            {% if application.interview_note %}<p class="mt-1 whitespace-pre-line">{{ application.interview_note }}</p>{% endif %}
+        </div>
+        {% elif application.status == 'rejected' and application.rejection_reason %}
+        <p class="mt-4 rounded-xl bg-red-50 p-4 text-sm text-red-900"><span class="font-semibold">Reason given:</span> {{ application.rejection_reason }}</p>
+        {% endif %}
+
+        <!-- ============ ACTIONS: only the moves the model allows ============ -->
+        {% if not application.is_final %}
+        <div class="mt-5 flex flex-wrap items-start gap-2 border-t border-gray-100 pt-4">
+
+            {% for next in application.allowed_next_statuses %}
+            {% if next != 'rejected' %}
+            <form method="post" action="{% url 'update-application-status' application.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="status" value="{{ next }}">
+                <input type="hidden" name="tab" value="{{ tab }}">
+                <button type="submit"
+                    class="rounded-lg px-4 py-2 text-sm font-semibold
+                    {% if next == 'offered' %}bg-green-600 text-white hover:bg-green-700{% else %}bg-brand-soft text-brand hover:bg-brand hover:text-white{% endif %}">
+                    {% if next == 'shortlisted' %}<i class="fa-solid fa-star mr-1.5"></i>Shortlist
+                    {% elif next == 'interviewed' %}<i class="fa-solid fa-check mr-1.5"></i>Mark as interviewed
+                    {% elif next == 'offered' %}<i class="fa-solid fa-trophy mr-1.5"></i>Make offer{% endif %}
+                </button>
+            </form>
+            {% endif %}
+            {% endfor %}
+
+            {% if application.interview_form %}
+            <details class="group">
+                <summary class="cursor-pointer list-none rounded-lg bg-amber-50 px-4 py-2 text-sm font-semibold text-amber-800 hover:bg-amber-100 [&::-webkit-details-marker]:hidden">
+                    <i class="fa-regular fa-calendar-plus mr-1.5"></i>{% if application.status == 'interview_scheduled' %}Reschedule{% else %}Schedule interview{% endif %}
+                </summary>
+                <form method="post" action="{% url 'schedule-interview' application.pk %}"
+                    class="mt-3 w-full space-y-4 rounded-xl bg-surface p-4 sm:w-96">
+                    {% csrf_token %}
+                    <input type="hidden" name="tab" value="{{ tab }}">
+                    {% include 'components/form_field.html' with field=application.interview_form.interview_date %}
+                    {% include 'components/form_field.html' with field=application.interview_form.interview_note %}
+                    <button type="submit" class="rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-dark">Save interview</button>
+                </form>
+            </details>
+            {% endif %}
+
+            {% if 'rejected' in application.allowed_next_statuses %}
+            <details class="group sm:ml-auto">
+                <summary class="cursor-pointer list-none rounded-lg px-4 py-2 text-sm font-semibold text-red-600 hover:bg-red-50 [&::-webkit-details-marker]:hidden">
+                    <i class="fa-solid fa-xmark mr-1.5"></i>Reject
+                </summary>
+                <form method="post" action="{% url 'update-application-status' application.pk %}"
+                    class="mt-3 w-full space-y-3 rounded-xl bg-red-50 p-4 sm:w-80">
+                    {% csrf_token %}
+                    <input type="hidden" name="status" value="rejected">
+                    <input type="hidden" name="tab" value="{{ tab }}">
+                    <label for="reason-{{ application.pk }}" class="block text-sm font-medium text-red-900">Reason (optional, the candidate will see it)</label>
+                    <textarea id="reason-{{ application.pk }}" name="rejection_reason" rows="2"
+                        class="block w-full rounded-lg border border-red-200 bg-white px-3.5 py-2.5 text-sm focus:border-red-400 focus:outline-none focus:ring-2 focus:ring-red-100"></textarea>
+                    <button type="submit" class="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700">Reject application</button>
+                </form>
+            </details>
+            {% endif %}
+        </div>
+        {% endif %}
+    </article>
+    {% endwith %}
+    {% empty %}
+    <div class="rounded-2xl border border-dashed border-gray-300 bg-white px-6 py-12 text-center">
+        <span class="mx-auto grid size-14 place-items-center rounded-full bg-brand-soft text-xl text-brand"><i class="fa-regular fa-folder-open"></i></span>
+        <h2 class="mt-4 font-semibold">{% if tab == 'all' %}No applications yet{% else %}Nobody in this stage{% endif %}</h2>
+        <p class="mt-1 text-sm text-muted">{% if tab == 'all' %}Applications will appear here as candidates apply.{% else %}Try another tab.{% endif %}</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

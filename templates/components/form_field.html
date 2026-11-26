@@ -1,0 +1,23 @@
+{% comment %}
+  One form field: label + input + errors.
+  Usage:  {% include 'components/form_field.html' with field=form.email %}
+  Options: label="Custom label"   wide=True (spans both columns in a 2-column grid)
+{% endcomment %}
+<div class="{% if wide %}sm:col-span-2{% endif %}">
+    <label for="{{ field.id_for_label }}" class="mb-1.5 block text-sm font-medium text-ink">
+        {% firstof label field.label %}
+        {% if field.field.required %}<span class="text-red-500">*</span>{% endif %}
+    </label>
+
+    {{ field }}
+
+    {% if field.help_text %}
+    <p class="mt-1.5 text-xs text-muted">{{ field.help_text|safe }}</p>
+    {% endif %}
+
+    {% for error in field.errors %}
+    <p class="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-red-600">
+        <i class="fa-solid fa-circle-exclamation"></i>{{ error }}
+    </p>
+    {% endfor %}
+</div>

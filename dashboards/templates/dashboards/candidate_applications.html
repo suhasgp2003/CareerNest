@@ -1,0 +1,84 @@
+{% extends 'dashboards/base_dashboard.html' %}
+
+{% block title %}My applications · CareerNest{% endblock %}
+
+{% block dashboard_content %}
+<div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+        <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">My applications</h1>
+        <p class="mt-1 text-muted">Follow every application from “Applied” to “Offered”.</p>
+    </div>
+    <a href="{% url 'browse-jobs-page' 1 %}"
+        class="inline-flex items-center justify-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-dark">
+        <i class="fa-solid fa-magnifying-glass"></i> Find more jobs
+    </a>
+</div>
+
+<!-- Stat tiles -->
+<dl class="mt-8 grid grid-cols-3 gap-4">
+    <div class="rounded-2xl bg-white p-5 ring-1 ring-gray-200">
+        <dt class="text-sm text-muted">Applied</dt>
+        <dd class="mt-1 text-3xl font-bold">{{ stats.total }}</dd>
+    </div>
+    <div class="rounded-2xl bg-white p-5 ring-1 ring-gray-200">
+        <dt class="text-sm text-muted">Interviews</dt>
+        <dd class="mt-1 text-3xl font-bold text-amber-600">{{ stats.interviews }}</dd>
+    </div>
+    <div class="rounded-2xl bg-white p-5 ring-1 ring-gray-200">
+        <dt class="text-sm text-muted">Offers</dt>
+        <dd class="mt-1 text-3xl font-bold text-green-600">{{ stats.offers }}</dd>
+    </div>
+</dl>
+
+<!-- Application list -->
+<div class="mt-8 space-y-4">
+    {% for application in applications %}
+    {% with job=application.job %}
+    <article class="rounded-2xl bg-white p-5 ring-1 ring-gray-200 sm:p-6">
+        <div class="flex gap-4">
+            {% if job.company.profile_picture %}
+            <img src="{{ job.company.profile_picture.url }}" alt="" class="size-12 shrink-0 rounded-lg object-contain ring-1 ring-gray-100">
+            {% else %}
+            <span class="grid size-12 shrink-0 place-items-center rounded-lg bg-brand-soft text-lg font-bold text-brand">{{ job.company.company_display_name|first|upper }}</span>
+            {% endif %}
+
+            <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                    <div class="min-w-0">
+                        <h2 class="font-semibold"><a href="{% url 'job-details-page' job.job_id %}" class="hover:text-brand">{{ job.title }}</a></h2>
+                        <p class="text-sm text-muted">{{ job.company.company_display_name }} · {{ job.location }}</p>
+                    </div>
+                    {% include 'components/application_status_badge.html' with status=application.status label=application.get_status_display %}
+                </div>
+                <p class="mt-2 text-xs text-muted">Applied {{ application.applied_at|date:"j M Y" }} · last update {{ application.updated_at|timesince }} ago</p>
+
+                {% if application.status == 'interview_scheduled' and application.interview_date %}
+                <div class="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+                    <p class="font-semibold"><i class="fa-regular fa-calendar mr-1.5"></i>Interview on {{ application.interview_date|date:"l, j M Y \a\t g:i A" }}</p>
+                    {% if application.interview_note %}<p class="mt-1 whitespace-pre-line">{{ application.interview_note }}</p>{% endif %}
+                </div>
+                {% elif application.status == 'offered' %}
+                <div class="mt-4 rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-900">
+                    <p class="font-semibold"><i class="fa-solid fa-trophy mr-1.5"></i>Congratulations, you received an offer!</p>
+                    <p class="mt-1">{{ job.company.company_display_name }} will contact you with the next steps.</p>
+                </div>
+                {% elif application.status == 'rejected' and application.rejection_reason %}
+                <div class="mt-4 rounded-xl border border-red-100 bg-red-50 p-4 text-sm text-red-900">
+                    <p class="font-semibold">Feedback from the company</p>
+                    <p class="mt-1">{{ application.rejection_reason }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </article>
+    {% endwith %}
+    {% empty %}
+    <div class="rounded-2xl border border-dashed border-gray-300 bg-white px-6 py-12 text-center">
+        <span class="mx-auto grid size-14 place-items-center rounded-full bg-brand-soft text-xl text-brand"><i class="fa-regular fa-paper-plane"></i></span>
+        <h2 class="mt-4 font-semibold">No applications yet</h2>
+        <p class="mt-1 text-sm text-muted">Find a job you like and apply in one click.</p>
+        <a href="{% url 'browse-jobs-page' 1 %}" class="mt-5 inline-flex font-semibold text-brand hover:text-brand-dark">Browse jobs →</a>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

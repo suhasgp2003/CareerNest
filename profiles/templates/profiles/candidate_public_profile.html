@@ -1,0 +1,121 @@
+{% extends 'Base.html' %}
+
+{% block title %}{{ candidate.user.get_full_name|default:candidate.username }} · CareerNest{% endblock %}
+
+{% block body %}
+{% with c=candidate u=candidate.user %}
+<!-- ================= HEADER ================= -->
+<section class="border-b border-gray-100 bg-surface">
+    <div class="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
+        <a href="{% url 'browse-candidates-page' 1 %}" class="inline-flex items-center gap-2 text-sm font-medium text-muted hover:text-brand">
+            <i class="fa-solid fa-arrow-left text-xs"></i> All candidates
+        </a>
+
+        {% if is_self %}
+        <div class="mt-6 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900">
+            <i class="fa-regular fa-eye mr-2"></i>This is how companies see your profile.
+            <a href="{% url 'edit-candidate-profile-page' %}" class="font-semibold underline">Edit it</a>
+        </div>
+        {% endif %}
+
+        <div class="mt-6 flex flex-col gap-6 sm:flex-row sm:items-center">
+            {% if c.profile_picture %}
+            <img src="{{ c.profile_picture.url }}" alt="" class="size-24 shrink-0 rounded-full object-cover ring-4 ring-white">
+            {% else %}
+            <span class="grid size-24 shrink-0 place-items-center rounded-full bg-brand-soft text-4xl font-bold text-brand ring-4 ring-white">{{ u.first_name|first|upper|default:"?" }}</span>
+            {% endif %}
+            <div class="min-w-0 flex-1">
+                <h1 class="text-3xl font-bold tracking-tight">{{ u.get_full_name|default:c.username }}</h1>
+                <p class="mt-1 text-lg text-muted">{{ c.job_title|default:"Open to opportunities" }}</p>
+                <ul class="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
+                    {% if c.location %}<li><i class="fa-solid fa-location-dot mr-1.5 text-brand"></i>{{ c.location }}</li>{% endif %}
+                    {% if c.experience_level %}<li><i class="fa-solid fa-signal mr-1.5 text-brand"></i>{{ c.get_experience_level_display }} level</li>{% endif %}
+                    {% if c.github_link %}<li><a href="{{ c.github_link }}" target="_blank" rel="noopener" class="hover:text-brand"><i class="fa-brands fa-github mr-1.5 text-brand"></i>GitHub</a></li>{% endif %}
+                    {% if c.linkedin_link %}<li><a href="{{ c.linkedin_link }}" target="_blank" rel="noopener" class="hover:text-brand"><i class="fa-brands fa-linkedin mr-1.5 text-brand"></i>LinkedIn</a></li>{% endif %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= BODY ================= -->
+<section class="py-12">
+    <div class="mx-auto grid max-w-5xl gap-6 px-4 sm:px-6 md:grid-cols-3 lg:px-8">
+
+        <div class="space-y-6 md:col-span-2">
+            <section class="rounded-2xl bg-white p-6 ring-1 ring-gray-200">
+                <h2 class="font-semibold">About</h2>
+                <p class="mt-3 whitespace-pre-line leading-relaxed text-muted">{{ c.bio|default:"No bio yet." }}</p>
+            </section>
+
+            {% if c.experience_description %}
+            <section class="rounded-2xl bg-white p-6 ring-1 ring-gray-200">
+                <h2 class="font-semibold">Experience</h2>
+                <p class="mt-3 whitespace-pre-line leading-relaxed text-muted">{{ c.experience_description }}</p>
+            </section>
+            {% endif %}
+
+            {% if c.projects %}
+            <section class="rounded-2xl bg-white p-6 ring-1 ring-gray-200">
+                <h2 class="font-semibold">Projects</h2>
+                <p class="mt-3 whitespace-pre-line leading-relaxed text-muted">{{ c.projects }}</p>
+            </section>
+            {% endif %}
+
+            {% if c.degree or c.college_name or c.university_name or c.school_name %}
+            <section class="rounded-2xl bg-white p-6 ring-1 ring-gray-200">
+                <h2 class="font-semibold">Education</h2>
+                <ul class="mt-4 space-y-4">
+                    {% if c.degree or c.college_name %}
+                    <li class="flex gap-3">
+                        <i class="fa-solid fa-graduation-cap mt-1 text-brand"></i>
+                        <div>
+                            <p class="font-medium">{{ c.degree|default:"Degree" }}{% if c.field_of_study %} in {{ c.field_of_study }}{% endif %}</p>
+                            <p class="text-sm text-muted">{{ c.college_name }}{% if c.college_name and c.university_name %} · {% endif %}{{ c.university_name }}</p>
+                        </div>
+                    </li>
+                    {% endif %}
+                    {% if c.school_name %}
+                    <li class="flex gap-3"><i class="fa-solid fa-school mt-1 text-brand"></i><p class="font-medium">{{ c.school_name }}</p></li>
+                    {% endif %}
+                </ul>
+            </section>
+            {% endif %}
+        </div>
+
+        <aside class="space-y-6 md:sticky md:top-24 md:self-start">
+            {% if c.skills_list %}
+            <section class="rounded-2xl bg-white p-6 ring-1 ring-gray-200">
+                <h2 class="font-semibold">Skills</h2>
+                <ul class="mt-3 flex flex-wrap gap-2">
+                    {% for skill in c.skills_list %}<li class="rounded-full bg-brand-soft px-3 py-1 text-sm font-medium text-brand">{{ skill }}</li>{% endfor %}
+                </ul>
+            </section>
+            {% endif %}
+
+            <!-- Contact & resume: only for companies and for the candidate themselves -->
+            <section class="rounded-2xl bg-white p-6 ring-1 ring-gray-200">
+                <h2 class="font-semibold">Contact</h2>
+                {% if can_see_contact %}
+                <ul class="mt-3 space-y-2 text-sm text-muted">
+                    <li class="truncate"><i class="fa-regular fa-envelope mr-2 w-4 text-brand"></i><a href="mailto:{{ u.email }}" class="hover:text-brand">{{ u.email }}</a></li>
+                    <li><i class="fa-solid fa-phone mr-2 w-4 text-brand"></i>{{ u.phone_no }}</li>
+                </ul>
+                {% if c.resume %}
+                <a href="{{ c.resume.url }}" target="_blank"
+                    class="mt-5 flex w-full items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-dark">
+                    <i class="fa-regular fa-file-pdf"></i> View resume
+                </a>
+                {% endif %}
+                {% elif user.is_authenticated %}
+                <p class="mt-2 text-sm text-muted">Contact details and resume are only shown to companies.</p>
+                {% else %}
+                <p class="mt-2 text-sm text-muted">Companies can see contact details and the resume.</p>
+                <a href="{% url 'login-page' %}?next={{ request.path|urlencode }}" class="mt-3 inline-flex text-sm font-semibold text-brand hover:text-brand-dark">Log in as a company →</a>
+                {% endif %}
+            </section>
+        </aside>
+    </div>
+</section>
+{% endwith %}
+{% endblock %}

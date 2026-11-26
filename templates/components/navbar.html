@@ -1,0 +1,164 @@
+{% comment %}
+  `{% url 'name' as var %}` stores the URL in a variable instead of printing it.
+  If the route doesn't exist yet it just leaves the variable empty instead of
+  raising NoReverseMatch, so this navbar works now and each link starts working
+  as you build its phase. Once every page exists you can switch back to plain
+  {% url %} tags.
+{% endcomment %}
+{% url 'browse-jobs-page' 1 as jobs_url %}
+{% url 'browse-companies-page' 1 as companies_url %}
+{% url 'browse-candidates-page' 1 as candidates_url %}
+{% url 'contact-us-page' as contact_url %}
+{% url 'login-page' as login_url %}
+{% url 'register-page' as register_url %}
+{% url 'logout' as logout_url %}
+{% url 'dashboard-page' as candidate_dashboard_url %}
+{% url 'company-dashboard-manage-jobs' 1 as company_dashboard_url %}
+{% url 'candidate-dashboard-profile' as candidate_profile_url %}
+{% url 'company-dashboard-profile' as company_profile_url %}
+{% url 'notifications-page' 1 as notifications_url %}
+{% url 'settings-page' as settings_url %}
+
+{% with name=request.resolver_match.url_name %}
+<!-- sticky + backdrop-blur: the bar stays on top and frosts the content scrolling under it -->
+<header class="sticky top-0 z-40 border-b border-gray-100 bg-white/90 backdrop-blur">
+    <!--
+      Bootstrap: .container > .row > .col-lg-12 > nav.navbar.navbar-expand-lg
+      Tailwind:  one <nav> with max-w-7xl + mx-auto (centred container) and flex.
+      flex-wrap lets the menu drop onto its own full-width line on mobile.
+    -->
+    <nav class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-y-2 px-4 py-3 sm:px-6 lg:flex-nowrap lg:px-8"
+        aria-label="Main">
+
+        <!-- Logo (text + icon, so you don't need an image file) -->
+        <a href="{% url 'home-page' %}" class="flex items-center gap-2 text-xl font-extrabold tracking-tight">
+            <span class="grid size-9 place-items-center rounded-lg bg-brand text-base text-white">
+                <i class="fa-solid fa-briefcase"></i>
+            </span>
+            <!-- Wrapped in one span: in a flex row, gap-2 would otherwise put a space between "Career" and "Nest" -->
+            <span>Career<span class="text-brand">Nest</span></span>
+        </a>
+
+        <!--
+          Hamburger button (Bootstrap: .navbar-toggler + data-toggle="collapse").
+          lg:hidden = only shown below 1024px.
+          The `group` class lets the icons react to the button's aria-expanded value:
+          bars show while closed, the X shows while open.
+        -->
+        <button type="button" data-toggle="#main-menu" aria-controls="main-menu" aria-expanded="false"
+            aria-label="Toggle navigation"
+            class="group grid size-10 place-items-center rounded-lg text-xl text-ink hover:bg-gray-100 lg:hidden">
+            <!-- hidden/inline go on wrapper spans, not on the <i>: Font Awesome's own CSS sets
+                 display:inline-block on icons and beats Tailwind's display utilities. -->
+            <span class="group-aria-expanded:hidden"><i class="fa-solid fa-bars"></i></span>
+            <span class="hidden group-aria-expanded:inline"><i class="fa-solid fa-xmark"></i></span>
+        </button>
+
+        <!--
+          The menu (Bootstrap: .collapse.navbar-collapse).
+          Mobile: `hidden` until the button removes it, then it's a full-width (w-full) column.
+          Desktop: lg:flex overrides `hidden`, so it's always visible in a row.
+        -->
+        <div id="main-menu"
+            class="hidden w-full lg:flex lg:w-auto lg:flex-1 lg:items-center lg:justify-between lg:pl-12">
+
+            <ul class="flex flex-col gap-1 border-t border-gray-100 pt-3 text-sm font-medium lg:mx-auto lg:flex-row lg:items-center lg:gap-8 lg:border-0 lg:pt-0">
+                <li>
+                    <a href="{% url 'home-page' %}"
+                        class="block rounded-md px-3 py-2 lg:p-0 {% if name == 'home-page' %}text-brand{% else %}hover:text-brand{% endif %}">Home</a>
+                </li>
+                <li>
+                    <a href="{{ jobs_url|default:'#' }}"
+                        class="block rounded-md px-3 py-2 lg:p-0 {% if name == 'browse-jobs-page' or name == 'job-details-page' or name == 'search-jobs' %}text-brand{% else %}hover:text-brand{% endif %}">Jobs</a>
+                </li>
+                <li>
+                    <a href="{{ companies_url|default:'#' }}"
+                        class="block rounded-md px-3 py-2 lg:p-0 {% if name == 'browse-companies-page' or name == 'search-companies' or name == 'company-public-profile-page' %}text-brand{% else %}hover:text-brand{% endif %}">Companies</a>
+                </li>
+                <li>
+                    <a href="{{ candidates_url|default:'#' }}"
+                        class="block rounded-md px-3 py-2 lg:p-0 {% if name == 'browse-candidates-page' or name == 'search-candidates' or name == 'candidate-public-profile-page' %}text-brand{% else %}hover:text-brand{% endif %}">Candidates</a>
+                </li>
+
+                {% if user.is_authenticated and user.user_type %}
+                <li>
+                    <a href="{% if user.user_type == 'company' %}{{ company_dashboard_url|default:'#' }}{% else %}{{ candidate_dashboard_url|default:'#' }}{% endif %}"
+                        class="block rounded-md px-3 py-2 lg:p-0 {% if name == 'dashboard-page' or name == 'candidate-dashboard-profile' or name == 'company-dashboard-manage-jobs' or name == 'company-dashboard-profile' or name == 'dashboard-job-applications' or name == 'post-job-page' %}text-brand{% else %}hover:text-brand{% endif %}">Dashboard</a>
+                </li>
+                {% endif %}
+
+                <li>
+                    <a href="{{ contact_url|default:'#' }}"
+                        class="block rounded-md px-3 py-2 lg:p-0 {% if name == 'contact-us-page' %}text-brand{% else %}hover:text-brand{% endif %}">Contact</a>
+                </li>
+
+                {% if user.is_authenticated %}
+                <!-- 🔔 Bell. unread_notifications comes from the context processor, so every page has it -->
+                <li>
+                    <a href="{{ notifications_url|default:'#' }}"
+                        aria-label="Notifications{% if unread_notifications %} ({{ unread_notifications }} unread){% endif %}"
+                        class="flex items-center gap-3 rounded-md px-3 py-2 lg:p-0 {% if name == 'notifications-page' %}text-brand{% else %}hover:text-brand{% endif %}">
+                        <span class="relative">
+                            <i class="fa-regular fa-bell text-base"></i>
+                            {% if unread_notifications %}
+                            <!-- absolute + -top/-right pins the red badge to the bell's corner -->
+                            <span class="absolute -top-2 -right-2.5 grid h-4 min-w-4 place-items-center rounded-full bg-red-500 px-1 text-[10px] leading-none font-bold text-white">
+                                {% if unread_notifications > 9 %}9+{% else %}{{ unread_notifications }}{% endif %}
+                            </span>
+                            {% endif %}
+                        </span>
+                        <span class="lg:hidden">Notifications</span>
+                    </a>
+                </li>
+
+                <!--
+                  Account dropdown (Bootstrap: .dropdown + .dropdown-menu, or the theme's hover .sub-menu).
+                  `relative` on the <li> + `lg:absolute` on the menu pins the menu under the button on desktop.
+                  On mobile it simply opens inline, indented.
+                -->
+                <li class="relative">
+                    <button type="button" data-toggle="#account-menu" aria-controls="account-menu"
+                        aria-expanded="false"
+                        class="group flex w-full items-center justify-between gap-1.5 rounded-md px-3 py-2 lg:w-auto lg:p-0 {% if name == 'settings-page' or name == 'change-password-page' %}text-brand{% else %}hover:text-brand{% endif %}">
+                        Account
+                        <i class="fa-solid fa-chevron-down text-xs transition group-aria-expanded:rotate-180"></i>
+                    </button>
+
+                    <ul id="account-menu" data-dropdown
+                        class="hidden space-y-1 pl-4 lg:absolute lg:right-0 lg:mt-3 lg:w-48 lg:rounded-xl lg:border lg:border-gray-100 lg:bg-white lg:p-2 lg:shadow-lg">
+                        <li>
+                            <a href="{% if user.user_type == 'company' %}{{ company_profile_url|default:'#' }}{% else %}{{ candidate_profile_url|default:'#' }}{% endif %}"
+                                class="block rounded-md px-3 py-2 hover:bg-gray-50 hover:text-brand">Profile</a>
+                        </li>
+                        <li><a href="{{ notifications_url|default:'#' }}" class="block rounded-md px-3 py-2 hover:bg-gray-50 hover:text-brand">Notifications</a></li>
+                        <li><a href="{{ settings_url|default:'#' }}" class="block rounded-md px-3 py-2 hover:bg-gray-50 hover:text-brand">Settings</a></li>
+                        <li>
+                            <!-- Django 5+ only allows POST for logout, so this is a form, not a link -->
+                            <form action="{{ logout_url }}" method="post">
+                                {% csrf_token %}
+                                <button type="submit"
+                                    class="block w-full rounded-md px-3 py-2 text-left text-red-600 hover:bg-red-50">Logout</button>
+                            </form>
+                        </li>
+                    </ul>
+                </li>
+                {% endif %}
+            </ul>
+
+            {% if not user.is_authenticated %}
+            <!-- Login / Sign up buttons (Bootstrap: .btn .btn-primary) -->
+            <div class="flex flex-col gap-2 pt-3 pb-2 lg:flex-row lg:items-center lg:gap-3 lg:p-0">
+                <a href="{{ login_url|default:'#' }}"
+                    class="rounded-lg px-4 py-2 text-center text-sm font-semibold text-ink hover:bg-gray-100">
+                    <i class="fa-solid fa-lock mr-1.5 text-xs"></i>Login
+                </a>
+                <a href="{{ register_url|default:'#' }}"
+                    class="rounded-lg bg-brand px-5 py-2.5 text-center text-sm font-semibold text-white shadow-sm transition hover:bg-brand-dark">
+                    Sign Up
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </nav>
+</header>
+{% endwith %}

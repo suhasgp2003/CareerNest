@@ -1,0 +1,148 @@
+{% extends 'Base.html' %}
+
+{% block title %}{% if edit_profile %}Edit profile{% else %}Sign up{% endif %} · CareerNest{% endblock %}
+
+{% block body %}
+<section class="bg-surface px-4 py-12 sm:py-16">
+    <div class="mx-auto max-w-3xl">
+
+        <!-- Heading -->
+        <div class="text-center">
+            <h1 class="text-3xl font-bold tracking-tight">
+                {% if edit_profile %}Edit your profile{% elif not_company %}Create your candidate account{% else %}Register your company{% endif %}
+            </h1>
+            <p class="mt-2 text-muted">
+                {% if not_company %}Show companies what you can do.{% else %}Post jobs and find great people.{% endif %}
+            </p>
+        </div>
+
+        {% if not edit_profile %}
+        <!-- Candidate / Company switch. Each is a link to the other sign-up page,
+             and the active one gets the blue "pill" style. -->
+        <div class="mx-auto mt-8 grid max-w-sm grid-cols-2 rounded-xl bg-white p-1 ring-1 ring-gray-200">
+            <a href="{% url 'register-page' %}"
+                class="rounded-lg px-4 py-2.5 text-center text-sm font-semibold transition {% if not_company %}bg-brand text-white shadow-sm{% else %}text-muted hover:text-ink{% endif %}">
+                <i class="fa-regular fa-user mr-1.5"></i>Candidate
+            </a>
+            <a href="{% url 'register-company-page' %}"
+                class="rounded-lg px-4 py-2.5 text-center text-sm font-semibold transition {% if not not_company %}bg-brand text-white shadow-sm{% else %}text-muted hover:text-ink{% endif %}">
+                <i class="fa-regular fa-building mr-1.5"></i>Company
+            </a>
+        </div>
+        {% endif %}
+
+        <!-- enctype="multipart/form-data" is REQUIRED for file uploads.
+             Without it, request.FILES is empty and the picture/resume never arrive. -->
+        <form method="post" enctype="multipart/form-data" novalidate class="mt-8 space-y-6">
+            {% csrf_token %}
+
+            {% if form.errors %}
+            <div role="alert" class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+                <p class="font-semibold">Please fix the errors below.</p>
+                {% for error in form.non_field_errors %}<p class="mt-1">{{ error }}</p>{% endfor %}
+                {% if request.FILES %}
+                <p class="mt-1">Browsers can't keep uploaded files after an error, so please choose your files again.</p>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <!-- ============ CARD 1: ACCOUNT ============ -->
+            <div class="rounded-2xl bg-white p-6 ring-1 ring-gray-200 sm:p-8">
+                <h2 class="text-lg font-semibold">Account details</h2>
+                <p class="mt-1 text-sm text-muted">
+                    {% if edit_profile %}Your name and username.{% else %}You'll log in with this email and password.{% endif %}
+                </p>
+
+                <!-- Bootstrap: .row > .col-md-6  →  Tailwind: grid sm:grid-cols-2 -->
+                <div class="mt-6 grid gap-5 sm:grid-cols-2">
+                    {% if not_company %}
+                    {% include 'components/form_field.html' with field=form.first_name %}
+                    {% include 'components/form_field.html' with field=form.last_name %}
+                    {% include 'components/form_field.html' with field=form.username %}
+                    {% else %}
+                    {% include 'components/form_field.html' with field=form.company_username label="Username" %}
+                    {% endif %}
+
+                    {# edit_mode deletes these three fields, so only show them if they exist #}
+                    {% if form.email %}
+                    {% include 'components/form_field.html' with field=form.email %}
+                    {% include 'components/form_field.html' with field=form.phone_no label="Phone number" %}
+                    {% include 'components/form_field.html' with field=form.password %}
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if not_company %}
+            <!-- ============ CANDIDATE: PROFILE ============ -->
+            <div class="rounded-2xl bg-white p-6 ring-1 ring-gray-200 sm:p-8">
+                <h2 class="text-lg font-semibold">Your profile</h2>
+                <p class="mt-1 text-sm text-muted">Optional, but a complete profile gets more interviews.</p>
+                <div class="mt-6 grid gap-5 sm:grid-cols-2">
+                    {% include 'components/form_field.html' with field=form.job_title %}
+                    {% include 'components/form_field.html' with field=form.location %}
+                    {% include 'components/form_field.html' with field=form.experience_level %}
+                    {% include 'components/form_field.html' with field=form.skills label="Skills (comma separated)" %}
+                    {% include 'components/form_field.html' with field=form.bio wide=True %}
+                    {% include 'components/form_field.html' with field=form.experience_description label="Experience" wide=True %}
+                    {% include 'components/form_field.html' with field=form.profile_picture %}
+                    {% include 'components/form_field.html' with field=form.resume label="Resume (needed to apply)" %}
+                </div>
+            </div>
+
+            <!-- ============ CANDIDATE: EDUCATION ============ -->
+            <div class="rounded-2xl bg-white p-6 ring-1 ring-gray-200 sm:p-8">
+                <h2 class="text-lg font-semibold">Education</h2>
+                <div class="mt-6 grid gap-5 sm:grid-cols-2">
+                    {% include 'components/form_field.html' with field=form.degree %}
+                    {% include 'components/form_field.html' with field=form.field_of_study %}
+                    {% include 'components/form_field.html' with field=form.college_name %}
+                    {% include 'components/form_field.html' with field=form.university_name %}
+                    {% include 'components/form_field.html' with field=form.school_name wide=True %}
+                </div>
+            </div>
+
+            <!-- ============ CANDIDATE: PROJECTS & LINKS ============ -->
+            <div class="rounded-2xl bg-white p-6 ring-1 ring-gray-200 sm:p-8">
+                <h2 class="text-lg font-semibold">Projects &amp; links</h2>
+                <div class="mt-6 grid gap-5 sm:grid-cols-2">
+                    {% include 'components/form_field.html' with field=form.projects wide=True %}
+                    {% include 'components/form_field.html' with field=form.github_link label="GitHub" %}
+                    {% include 'components/form_field.html' with field=form.linkedin_link label="LinkedIn" %}
+                </div>
+            </div>
+
+            {% else %}
+            <!-- ============ COMPANY: PROFILE ============ -->
+            <div class="rounded-2xl bg-white p-6 ring-1 ring-gray-200 sm:p-8">
+                <h2 class="text-lg font-semibold">Company profile</h2>
+                <p class="mt-1 text-sm text-muted">This is what candidates see on your public page.</p>
+                <div class="mt-6 grid gap-5 sm:grid-cols-2">
+                    {% include 'components/form_field.html' with field=form.company_display_name label="Company name" %}
+                    {% include 'components/form_field.html' with field=form.location %}
+                    {% include 'components/form_field.html' with field=form.website %}
+                    {% include 'components/form_field.html' with field=form.contact_email label="Public contact email" %}
+                    {% include 'components/form_field.html' with field=form.contact_mobile_no label="Public contact phone" %}
+                    {% include 'components/form_field.html' with field=form.profile_picture label="Logo" %}
+                    {% include 'components/form_field.html' with field=form.description wide=True %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Submit -->
+            <div class="flex flex-col-reverse items-center gap-4 sm:flex-row sm:justify-between">
+                {% if not edit_profile %}
+                <p class="text-sm text-muted">
+                    Already have an account?
+                    <a href="{% url 'login-page' %}" class="font-semibold text-brand hover:text-brand-dark">Log in</a>
+                </p>
+                {% else %}<span></span>{% endif %}
+
+                <button type="submit"
+                    class="w-full rounded-lg bg-brand px-8 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-dark focus:outline-none focus:ring-2 focus:ring-brand/40 focus:ring-offset-2 sm:w-auto">
+                    {% if edit_profile %}Save changes{% else %}Create account{% endif %}
+                </button>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

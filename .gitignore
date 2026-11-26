@@ -1,0 +1,7 @@
+venv/
+.env
+__pycache__/
+*.pyc
+uploads/
+celerybeat-schedule*
+node_modules/

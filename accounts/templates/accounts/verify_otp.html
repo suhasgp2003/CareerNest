@@ -1,0 +1,87 @@
+{% extends 'Base.html' %}
+
+{% block title %}Verify your account · CareerNest{% endblock %}
+
+{% block body %}
+<section class="bg-surface px-4 py-16 sm:py-24">
+    <div class="mx-auto max-w-md">
+
+        <div class="text-center">
+            <span class="mx-auto grid size-12 place-items-center rounded-xl bg-brand text-lg text-white">
+                <i class="fa-solid fa-shield-halved"></i>
+            </span>
+            <h1 class="mt-5 text-3xl font-bold tracking-tight">Verify your account</h1>
+            <p class="mt-2 text-muted">
+                We sent a 6-digit code to <span class="font-medium text-ink">{{ email }}</span>
+                and another one by SMS to your phone.
+            </p>
+        </div>
+
+        <form method="post" novalidate
+            class="mt-8 space-y-5 rounded-2xl bg-white p-6 shadow-xl shadow-brand/5 ring-1 ring-gray-200 sm:p-8">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+            <div role="alert" class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+                {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+            </div>
+            {% endif %}
+
+            {% include 'components/form_field.html' with field=form.email_otp %}
+            {% include 'components/form_field.html' with field=form.phone_otp %}
+
+            <!-- The JS below turns the number into a live mm:ss countdown -->
+            <p class="flex items-center gap-2 text-sm text-muted">
+                <i class="fa-regular fa-clock"></i>
+                <span data-countdown="{{ seconds_left }}">Codes expire in <span data-time class="font-semibold text-ink"></span></span>
+            </p>
+
+            <button type="submit"
+                class="w-full rounded-lg bg-brand px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-dark focus:outline-none focus:ring-2 focus:ring-brand/40 focus:ring-offset-2">
+                Verify
+            </button>
+        </form>
+
+        <!-- A separate small form, because "resend" is a different action (POST to another URL) -->
+        <form method="post" action="{% url 'resend-otp' %}" class="mt-6 text-center text-sm text-muted">
+            {% csrf_token %}
+            Didn't get the codes?
+            <!-- disabled: is a Tailwind variant, so these styles only apply while the button is disabled -->
+            <button type="submit" data-resend-wait="{{ resend_wait }}" {% if resend_wait %}disabled{% endif %}
+                class="font-semibold text-brand hover:text-brand-dark disabled:cursor-not-allowed disabled:text-gray-400">
+                Send new codes<span data-wait-label></span>
+            </button>
+        </form>
+    </div>
+</section>
+{% endblock %}
+
+{% block js %}
+<script>
+    const countdown = document.querySelector('[data-countdown]');
+    const resend = document.querySelector('[data-resend-wait]');
+    let secondsLeft = Number(countdown.dataset.countdown);
+    let resendWait = Number(resend.dataset.resendWait);
+
+    function tick() {
+        if (secondsLeft > 0) {
+            const m = Math.floor(secondsLeft / 60), s = String(secondsLeft % 60).padStart(2, '0');
+            countdown.querySelector('[data-time]').textContent = `${m}:${s}`;
+        } else {
+            countdown.textContent = 'Codes expired. Ask for new ones below.';
+        }
+
+        const label = resend.querySelector('[data-wait-label]');
+        if (resendWait > 0) {
+            label.textContent = ` (${resendWait}s)`;
+        } else {
+            resend.disabled = false;
+            label.textContent = '';
+        }
+        secondsLeft--;
+        resendWait--;
+    }
+    tick();
+    setInterval(tick, 1000);
+</script>
+{% endblock %}

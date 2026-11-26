@@ -1,0 +1,35 @@
+{# One candidate in a grid. Needs `candidate` (with .user loaded via select_related). #}
+{% url 'candidate-public-profile-page' candidate.username as profile_url %}
+<a href="{{ profile_url }}"
+    class="group flex flex-col rounded-2xl bg-white p-6 ring-1 ring-gray-200 transition hover:-translate-y-1 hover:shadow-lg hover:ring-brand/30">
+    <div class="flex items-center gap-4">
+        {% if candidate.profile_picture %}
+        <img src="{{ candidate.profile_picture.url }}" alt="" class="size-14 shrink-0 rounded-full object-cover">
+        {% else %}
+        <span class="grid size-14 shrink-0 place-items-center rounded-full bg-brand-soft text-xl font-bold text-brand">{{ candidate.user.first_name|first|upper|default:"?" }}</span>
+        {% endif %}
+        <div class="min-w-0">
+            <h2 class="truncate font-semibold transition group-hover:text-brand">{{ candidate.user.get_full_name|default:candidate.username }}</h2>
+            <p class="truncate text-sm text-muted">{{ candidate.job_title|default:"Open to opportunities" }}</p>
+        </div>
+    </div>
+
+    <ul class="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
+        {% if candidate.location %}<li><i class="fa-solid fa-location-dot mr-1.5 text-brand"></i>{{ candidate.location }}</li>{% endif %}
+        {% if candidate.experience_level %}<li><i class="fa-solid fa-signal mr-1.5 text-brand"></i>{{ candidate.get_experience_level_display }}</li>{% endif %}
+    </ul>
+
+    <!-- First 4 skills, then "+N" -->
+    <ul class="mt-4 flex flex-1 flex-wrap content-start gap-2">
+        {% for skill in candidate.skills_list|slice:":4" %}
+        <li class="rounded-full bg-brand-soft px-3 py-1 text-xs font-medium text-brand">{{ skill }}</li>
+        {% endfor %}
+        {% if candidate.skills_list|length > 4 %}
+        <li class="rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-muted">+{{ candidate.skills_list|length|add:"-4" }}</li>
+        {% endif %}
+    </ul>
+
+    <div class="mt-5 border-t border-gray-100 pt-4 text-right text-sm font-semibold text-brand">
+        View profile <i class="fa-solid fa-arrow-right ml-0.5 text-xs transition group-hover:translate-x-1"></i>
+    </div>
+</a>
