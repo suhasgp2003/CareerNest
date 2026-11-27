@@ -2,6 +2,22 @@
 
 A job portal built with **Django**, where developers find jobs and companies hire them. It goes beyond pages and forms: background jobs with **Celery**, **Redis**-backed OTPs and rate limiting, **PostgreSQL full-text search**, and nightly scheduled tasks that manage each job's lifecycle. Every page is styled with **Tailwind CSS**.
 
+![CareerNest home page](docs/screenshots/01-home.png)
+
+---
+
+## Screenshots
+
+| Hiring pipeline (company) | Candidate dashboard |
+|---|---|
+| ![Company hiring pipeline with tabs per stage and actions for each applicant](docs/screenshots/04-hiring-pipeline.png) | ![Candidate dashboard with application statuses, interview details and an offer](docs/screenshots/05-candidate-dashboard.png) |
+| **Job search (full-text, ranked)** | **Job details** |
+| ![Search results for "python"](docs/screenshots/02-search.png) | ![Job details page with skills, responsibilities and apply box](docs/screenshots/03-job-details.png) |
+| **Browse companies** | |
+| ![Grid of companies with open job counts](docs/screenshots/06-companies.png) | |
+
+<sub>Screenshots use made-up sample data.</sub>
+
 ---
 
 ## Features
