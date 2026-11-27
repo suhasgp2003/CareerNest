@@ -55,6 +55,7 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'CareerNest.middleware.RateLimitMiddleware',   # after AuthenticationMiddleware: it needs request.user
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
@@ -159,6 +160,16 @@ CACHES = {
         "OPTIONS": {"CLIENT_CLASS": "django_redis.client.DefaultClient"},
     }
 }
+# Rate limiting (CareerNest/middleware.py): max requests per visitor per sliding window (seconds)
+RATE_LIMITS = {
+    'default': {'limit': 120, 'window': 60},      # normal browsing, per user (or per IP if logged out)
+    'auth': {                                      # form submissions that can be brute-forced or cost money (SMS)
+        'limit': 10, 'window': 60,
+        'paths': ['/accounts/login/', '/accounts/register/', '/accounts/register-company/',
+                  '/accounts/verify-otp/', '/accounts/resend-otp/'],
+    },
+}
+
 CELERY_BROKER_URL = 'redis://127.0.0.1:6379/0'
 CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = 'json'

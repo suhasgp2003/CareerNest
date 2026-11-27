@@ -1,0 +1,47 @@
+{% extends 'Base.html' %}
+{# Shown by CareerNest/middleware.py with HTTP status 429 Too Many Requests #}
+
+{% block title %}Slow down · CareerNest{% endblock %}
+
+{% block body %}
+<section class="grid min-h-[60vh] place-items-center bg-surface px-4 py-16">
+    <div class="max-w-md text-center">
+        <span class="mx-auto grid size-16 place-items-center rounded-2xl bg-amber-100 text-2xl text-amber-600">
+            <i class="fa-solid fa-hourglass-half"></i>
+        </span>
+        <p class="mt-6 text-sm font-semibold uppercase tracking-wider text-amber-600">Error 429</p>
+        <h1 class="mt-2 text-3xl font-bold tracking-tight">Slow down a little</h1>
+        <p class="mt-3 text-muted">
+            You've sent a lot of requests in a short time. To keep CareerNest fast and safe for everyone,
+            please wait <span class="font-semibold text-ink" data-retry="{{ retry_after }}">{{ retry_after }} seconds</span>
+            and try again.
+        </p>
+        <a href="{{ request.get_full_path }}" data-retry-link
+            class="mt-8 inline-flex items-center gap-2 rounded-lg bg-brand px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-dark aria-disabled:pointer-events-none aria-disabled:opacity-50"
+            aria-disabled="true">
+            <i class="fa-solid fa-rotate-right"></i> Try again
+        </a>
+    </div>
+</section>
+{% endblock %}
+
+{% block footer %}{% endblock %}
+
+{% block js %}
+<script>
+    // Count down, then enable the "Try again" button (aria-disabled:... classes grey it out until then)
+    const label = document.querySelector('[data-retry]');
+    const link = document.querySelector('[data-retry-link]');
+    let seconds = Number(label.dataset.retry);
+    const timer = setInterval(() => {
+        seconds--;
+        if (seconds > 0) {
+            label.textContent = `${seconds} second${seconds === 1 ? '' : 's'}`;
+        } else {
+            clearInterval(timer);
+            label.textContent = 'a moment';
+            link.removeAttribute('aria-disabled');
+        }
+    }, 1000);
+</script>
+{% endblock %}
