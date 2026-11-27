@@ -1,6 +1,6 @@
 # CareerNest
 
-A job portal built with **Django**, where developers find jobs and companies hire them. It goes beyond pages and forms: background jobs with **Celery**, **Redis**-backed OTPs and rate limiting, **PostgreSQL full-text search**, and nightly scheduled tasks that manage each job's lifecycle. Every page is styled with **Tailwind CSS**.
+CareerNest is a full-stack **Django** job portal where developers find work and companies run their whole hiring process: posting jobs, reviewing applicants, scheduling interviews and making offers. Behind the scenes, **Celery** sends emails and SMS and runs nightly job-lifecycle tasks, **Redis** handles OTP verification and rate limiting, **PostgreSQL** powers ranked full-text search, and every page is built with **Tailwind CSS**.
 
 ![CareerNest home page](docs/screenshots/01-home.png)
 
