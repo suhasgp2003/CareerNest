@@ -83,7 +83,7 @@ flowchart LR
 
 ### 2. Install
 ```bash
-git clone <your-repo-url> CareerNest
+git clone https://github.com/suhasgp2003/CareerNest.git CareerNest
 cd CareerNest
 python -m venv venv
 venv\Scripts\activate          # macOS/Linux: source venv/bin/activate
