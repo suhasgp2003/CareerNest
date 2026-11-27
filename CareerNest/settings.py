@@ -166,7 +166,8 @@ RATE_LIMITS = {
     'auth': {                                      # form submissions that can be brute-forced or cost money (SMS)
         'limit': 10, 'window': 60,
         'paths': ['/accounts/login/', '/accounts/register/', '/accounts/register-company/',
-                  '/accounts/verify-otp/', '/accounts/resend-otp/'],
+                  '/accounts/verify-otp/', '/accounts/resend-otp/',
+                  '/contact/'],                    # stops anyone flooding your inbox
     },
 }
 

@@ -1,0 +1,69 @@
+{% extends 'Base.html' %}
+
+{% block title %}About · CareerNest{% endblock %}
+
+{% block body %}
+<!-- ================= HERO ================= -->
+<section class="bg-surface">
+    <div class="mx-auto max-w-4xl px-4 py-16 text-center sm:px-6 lg:py-24">
+        <p class="text-sm font-semibold uppercase tracking-wider text-brand">About CareerNest</p>
+        <h1 class="mt-3 text-4xl font-extrabold tracking-tight sm:text-5xl">Hiring that respects everyone's time</h1>
+        <p class="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-muted">
+            CareerNest connects developers with companies that are hiring. Candidates always know where their
+            application stands, and companies get one clear place to move people from “Applied” to “Offered”.
+        </p>
+    </div>
+</section>
+
+<!-- ================= VALUES ================= -->
+<section class="py-16">
+    <div class="mx-auto grid max-w-7xl gap-6 px-4 sm:px-6 md:grid-cols-3 lg:px-8">
+        <div class="rounded-2xl bg-white p-6 ring-1 ring-gray-200">
+            <span class="grid size-12 place-items-center rounded-xl bg-brand-soft text-lg text-brand"><i class="fa-regular fa-eye"></i></span>
+            <h2 class="mt-4 font-semibold">No black holes</h2>
+            <p class="mt-2 text-sm leading-relaxed text-muted">Every status change notifies the candidate by email and in the app, including interview details and feedback.</p>
+        </div>
+        <div class="rounded-2xl bg-white p-6 ring-1 ring-gray-200">
+            <span class="grid size-12 place-items-center rounded-xl bg-brand-soft text-lg text-brand"><i class="fa-solid fa-shield-halved"></i></span>
+            <h2 class="mt-4 font-semibold">Verified people</h2>
+            <p class="mt-2 text-sm leading-relaxed text-muted">Accounts are verified by email and SMS, and companies are approved before they can post jobs.</p>
+        </div>
+        <div class="rounded-2xl bg-white p-6 ring-1 ring-gray-200">
+            <span class="grid size-12 place-items-center rounded-xl bg-brand-soft text-lg text-brand"><i class="fa-solid fa-lock"></i></span>
+            <h2 class="mt-4 font-semibold">Private by default</h2>
+            <p class="mt-2 text-sm leading-relaxed text-muted">A candidate's email, phone and resume are only shown to companies, never to the public.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ================= BUILT WITH ================= -->
+<section class="border-t border-gray-100 bg-surface py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="mx-auto max-w-2xl text-center">
+            <h2 class="text-2xl font-bold tracking-tight sm:text-3xl">Built with</h2>
+            <p class="mt-2 text-muted">A Django project with real background processing, not just pages and forms.</p>
+        </div>
+        <!-- 2 columns on phones, 3 on tablets, 6 on large screens -->
+        <ul class="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+            <li class="rounded-xl bg-white p-4 text-center ring-1 ring-gray-200"><i class="fa-brands fa-python text-2xl text-brand"></i><p class="mt-2 font-semibold">Django</p><p class="text-xs text-muted">Web framework</p></li>
+            <li class="rounded-xl bg-white p-4 text-center ring-1 ring-gray-200"><i class="fa-solid fa-database text-2xl text-brand"></i><p class="mt-2 font-semibold">PostgreSQL</p><p class="text-xs text-muted">Data + full-text search</p></li>
+            <li class="rounded-xl bg-white p-4 text-center ring-1 ring-gray-200"><i class="fa-solid fa-bolt text-2xl text-brand"></i><p class="mt-2 font-semibold">Redis</p><p class="text-xs text-muted">Cache, OTPs, rate limits</p></li>
+            <li class="rounded-xl bg-white p-4 text-center ring-1 ring-gray-200"><i class="fa-solid fa-gears text-2xl text-brand"></i><p class="mt-2 font-semibold">Celery</p><p class="text-xs text-muted">Emails & SMS in the background</p></li>
+            <li class="rounded-xl bg-white p-4 text-center ring-1 ring-gray-200"><i class="fa-regular fa-clock text-2xl text-brand"></i><p class="mt-2 font-semibold">Celery Beat</p><p class="text-xs text-muted">Nightly job lifecycle</p></li>
+            <li class="rounded-xl bg-white p-4 text-center ring-1 ring-gray-200"><i class="fa-solid fa-wind text-2xl text-brand"></i><p class="mt-2 font-semibold">Tailwind CSS</p><p class="text-xs text-muted">Every page's design</p></li>
+        </ul>
+    </div>
+</section>
+
+<!-- ================= CALL TO ACTION ================= -->
+<section class="py-16">
+    <div class="mx-auto flex max-w-4xl flex-col items-center gap-6 rounded-3xl bg-brand px-6 py-12 text-center text-white sm:px-12">
+        <h2 class="text-2xl font-bold sm:text-3xl">Ready to start?</h2>
+        <p class="max-w-xl text-white/85">Find your next role, or post a job and meet great developers.</p>
+        <div class="flex flex-col gap-3 sm:flex-row">
+            <a href="{% url 'browse-jobs-page' 1 %}" class="rounded-lg bg-white px-6 py-3 text-sm font-semibold text-brand hover:bg-brand-soft">Browse jobs</a>
+            <a href="{% url 'register-company-page' %}" class="rounded-lg border border-white/40 px-6 py-3 text-sm font-semibold hover:bg-white/10">Hire on CareerNest</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

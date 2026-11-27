@@ -1,0 +1,64 @@
+{% extends 'dashboards/base_dashboard.html' %}
+
+{% block title %}Settings · CareerNest{% endblock %}
+
+{% block dashboard_content %}
+<h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Settings</h1>
+<p class="mt-1 text-muted">Manage how you sign in and how others find you.</p>
+
+<div class="mt-8 space-y-6">
+
+    <!-- ============ ACCOUNT (read-only info) ============ -->
+    <section class="rounded-2xl bg-white p-6 ring-1 ring-gray-200 sm:p-8">
+        <h2 class="text-lg font-semibold">Account</h2>
+        <dl class="mt-4 grid gap-4 text-sm sm:grid-cols-2">
+            <div><dt class="text-muted">Login email</dt><dd class="mt-0.5 font-medium">{{ user.email }}</dd></div>
+            <div><dt class="text-muted">Phone</dt><dd class="mt-0.5 font-medium">{{ user.phone_no }}</dd></div>
+        </dl>
+        <p class="mt-4 text-xs text-muted">Your email and phone were verified with one-time codes, so they can't be changed here.</p>
+    </section>
+
+    <!-- ============ USERNAME ============ -->
+    {% if name_form %}
+    <section class="rounded-2xl bg-white p-6 ring-1 ring-gray-200 sm:p-8">
+        <h2 class="text-lg font-semibold">Username</h2>
+        <p class="mt-1 text-sm text-muted">
+            Your current username is <span class="font-semibold text-ink">{{ current_username }}</span>.
+            {% if user.user_type == 'company' %}{% url 'company-public-profile-page' current_username as profile_url %}
+            {% else %}{% url 'candidate-public-profile-page' current_username as profile_url %}{% endif %}
+            Public profile: <a href="{{ profile_url }}" class="font-medium text-brand hover:text-brand-dark">{{ request.get_host }}{{ profile_url }}</a>
+        </p>
+
+        <form method="post" action="{% url 'settings-page' %}" novalidate class="mt-6 space-y-4 sm:max-w-md">
+            {% csrf_token %}
+            {% if name_form.non_field_errors %}
+            <div role="alert" class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+                {% for error in name_form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+            </div>
+            {% endif %}
+            {% for field in name_form %}{% include 'components/form_field.html' with field=field %}{% endfor %}
+            <p class="flex gap-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                <i class="fa-solid fa-triangle-exclamation mt-0.5"></i>
+                Changing it changes your public profile link. Old links you've shared will stop working.
+            </p>
+            <button type="submit" class="rounded-lg bg-brand px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-dark">Save username</button>
+        </form>
+    </section>
+    {% endif %}
+
+    <!-- ============ PASSWORD ============ -->
+    <section class="rounded-2xl bg-white p-6 ring-1 ring-gray-200 sm:p-8">
+        <h2 class="text-lg font-semibold">Password</h2>
+        <p class="mt-1 text-sm text-muted">You'll stay logged in on this device after changing it.</p>
+
+        <!-- Posts to a separate URL, so it's always clear which of the two forms was submitted -->
+        <form method="post" action="{% url 'change-password-page' %}" novalidate class="mt-6 space-y-4 sm:max-w-md">
+            {% csrf_token %}
+            {% include 'components/form_field.html' with field=password_form.old_password label="Current password" %}
+            {% include 'components/form_field.html' with field=password_form.new_password1 label="New password" %}
+            {% include 'components/form_field.html' with field=password_form.new_password2 label="Confirm new password" %}
+            <button type="submit" class="rounded-lg bg-brand px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-dark">Change password</button>
+        </form>
+    </section>
+</div>
+{% endblock %}

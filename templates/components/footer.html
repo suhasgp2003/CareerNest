@@ -75,6 +75,7 @@
         <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-6 text-sm sm:flex-row sm:px-6 lg:px-8">
             <p>&copy; {% now "Y" %} CareerNest. All rights reserved.</p>
             <ul class="flex gap-6">
+                <li><a href="{% url 'about-page' %}" class="transition hover:text-white">About</a></li>
                 <li><a href="#" class="transition hover:text-white">Terms</a></li>
                 <li><a href="#" class="transition hover:text-white">Privacy</a></li>
                 <li><a href="{{ contact_url|default:'#' }}" class="transition hover:text-white">Contact</a></li>

@@ -1,0 +1,73 @@
+{% extends 'Base.html' %}
+
+{% block title %}Contact us · CareerNest{% endblock %}
+
+{% block body %}
+<section class="border-b border-gray-100 bg-surface">
+    <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <p class="text-sm font-semibold uppercase tracking-wider text-brand">Contact</p>
+        <h1 class="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">We'd love to hear from you</h1>
+        <p class="mt-2 max-w-2xl text-muted">Questions about a job, your account or hiring on CareerNest? Send us a message and we'll reply by email.</p>
+    </div>
+</section>
+
+<section class="py-12">
+    <div class="mx-auto grid max-w-7xl gap-8 px-4 sm:px-6 lg:grid-cols-3 lg:px-8">
+
+        <!-- Info cards -->
+        <aside class="space-y-4">
+            <div class="flex gap-4 rounded-2xl bg-white p-6 ring-1 ring-gray-200">
+                <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand"><i class="fa-regular fa-clock"></i></span>
+                <div>
+                    <h2 class="font-semibold">Quick replies</h2>
+                    <p class="mt-1 text-sm text-muted">We usually answer within one working day.</p>
+                </div>
+            </div>
+            <div class="flex gap-4 rounded-2xl bg-white p-6 ring-1 ring-gray-200">
+                <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand"><i class="fa-regular fa-building"></i></span>
+                <div>
+                    <h2 class="font-semibold">Hiring?</h2>
+                    <p class="mt-1 text-sm text-muted">
+                        <a href="{% url 'register-company-page' %}" class="font-medium text-brand hover:text-brand-dark">Register your company</a>.
+                        After a quick approval you can post jobs for free.
+                    </p>
+                </div>
+            </div>
+            <div class="flex gap-4 rounded-2xl bg-white p-6 ring-1 ring-gray-200">
+                <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand"><i class="fa-regular fa-user"></i></span>
+                <div>
+                    <h2 class="font-semibold">Looking for work?</h2>
+                    <p class="mt-1 text-sm text-muted">
+                        <a href="{% url 'browse-jobs-page' 1 %}" class="font-medium text-brand hover:text-brand-dark">Browse open jobs</a>
+                        and apply with one click.
+                    </p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Form -->
+        <form method="post" novalidate class="space-y-5 rounded-2xl bg-white p-6 ring-1 ring-gray-200 sm:p-8 lg:col-span-2">
+            {% csrf_token %}
+            <h2 class="text-lg font-semibold">Send a message</h2>
+
+            <div class="grid gap-5 sm:grid-cols-2">
+                {% include 'components/form_field.html' with field=form.name %}
+                {% include 'components/form_field.html' with field=form.email %}
+                {% include 'components/form_field.html' with field=form.subject wide=True %}
+                {% include 'components/form_field.html' with field=form.message wide=True %}
+            </div>
+
+            <!-- Honeypot: pushed far off-screen so humans never see it. Bots fill it in and get ignored.
+                 aria-hidden hides it from screen readers too. -->
+            <div class="absolute -left-[9999px]" aria-hidden="true">
+                {% include 'components/form_field.html' with field=form.website %}
+            </div>
+
+            <button type="submit"
+                class="inline-flex items-center gap-2 rounded-lg bg-brand px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-dark focus:outline-none focus:ring-2 focus:ring-brand/40 focus:ring-offset-2">
+                <i class="fa-regular fa-paper-plane"></i> Send message
+            </button>
+        </form>
+    </div>
+</section>
+{% endblock %}

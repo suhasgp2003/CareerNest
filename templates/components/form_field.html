@@ -12,7 +12,9 @@
     {{ field }}
 
     {% if field.help_text %}
-    <p class="mt-1.5 text-xs text-muted">{{ field.help_text|safe }}</p>
+    <!-- div, not p: some help texts (like Django's password rules) are <ul> lists.
+         [&_ul]:list-disc styles any <ul> inside this div (an "arbitrary variant") -->
+    <div class="mt-1.5 text-xs text-muted [&_ul]:mt-1 [&_ul]:list-disc [&_ul]:space-y-0.5 [&_ul]:pl-4">{{ field.help_text|safe }}</div>
     {% endif %}
 
     {% for error in field.errors %}
