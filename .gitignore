@@ -7,3 +7,4 @@ celerybeat-schedule*
 node_modules/
 .claude/
 HIRELY_BUILD_GUIDE.md
+staticfiles/

@@ -8,6 +8,7 @@ from django.views import View
 
 from jobs.models import Job
 
+from .demo import is_demo_account
 from .forms import CandidateUsernameForm, CompanyUsernameForm, ContactForm
 from .tasks import send_contact_email
 
@@ -94,6 +95,10 @@ class ChangePassword(LoginRequiredMixin, View):
         return redirect('settings-page')
 
     def post(self, request):
+        if is_demo_account(request.user):
+            # Shared demo login: a changed password would lock out every other visitor
+            messages.error(request, "The demo accounts' password can't be changed. Sign up for your own account to try this.")
+            return redirect('settings-page')
         # Django's own form: checks the old password, asks twice, runs AUTH_PASSWORD_VALIDATORS
         form = PasswordChangeForm(request.user, request.POST, auto_id='id_pw_%s')
         if form.is_valid():

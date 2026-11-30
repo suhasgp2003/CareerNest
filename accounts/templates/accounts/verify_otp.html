@@ -12,8 +12,8 @@
             </span>
             <h1 class="mt-5 text-3xl font-bold tracking-tight">Verify your account</h1>
             <p class="mt-2 text-muted">
-                We sent a 6-digit code to <span class="font-medium text-ink">{{ email }}</span>
-                and another one by SMS to your phone.
+                We sent a 6-digit code to <span class="font-medium text-ink">{{ email }}</span>{% if sms_required %}
+                and another one by SMS to your phone{% endif %}.
             </p>
         </div>
 
@@ -28,7 +28,9 @@
             {% endif %}
 
             {% include 'components/form_field.html' with field=form.email_otp %}
+            {% if sms_required %}
             {% include 'components/form_field.html' with field=form.phone_otp %}
+            {% endif %}
 
             <!-- The JS below turns the number into a live mm:ss countdown -->
             <p class="flex items-center gap-2 text-sm text-muted">

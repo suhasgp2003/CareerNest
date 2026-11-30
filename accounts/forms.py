@@ -167,3 +167,8 @@ class VerifyOTPForm(TailwindMixin, forms.Form):
             'class': 'text-center tracking-[0.5em]',
         }),
     )
+
+    def __init__(self, *args, sms=True, **kwargs):
+        super().__init__(*args, **kwargs)
+        if not sms:                      # demo mode: only the email code is asked for
+            del self.fields['phone_otp']

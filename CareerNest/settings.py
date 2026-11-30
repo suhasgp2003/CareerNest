@@ -13,23 +13,41 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 from pathlib import Path
 import os
 from celery.schedules import crontab
+from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+# Real environment variables win over .env (load_dotenv never overwrites them),
+# so a server can set values without editing the file.
 load_dotenv(BASE_DIR / '.env')
 
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
+def env_bool(name, default=False):
+    """'True', 'true', '1', 'yes', 'on' -> True. Missing -> default."""
+    return os.getenv(name, str(default)).strip().lower() in ('1', 'true', 'yes', 'on')
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY =  os.getenv('SECRET_KEY')
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+def env_list(name, default=''):
+    """'a.com, b.com' -> ['a.com', 'b.com']"""
+    return [item.strip() for item in os.getenv(name, default).split(',') if item.strip()]
 
-ALLOWED_HOSTS = []
+
+# Everything that differs between your PC and the server comes from .env.
+# See .env.example for every variable. Deployment checklist:
+# https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
+
+SECRET_KEY = os.getenv('SECRET_KEY')
+if not SECRET_KEY:
+    raise ImproperlyConfigured('SECRET_KEY is missing. Add it to your .env file (see .env.example).')
+
+# Off unless .env says DEBUG=True: forgetting it on a server must never expose debug pages
+DEBUG = env_bool('DEBUG', False)
+
+ALLOWED_HOSTS = env_list('ALLOWED_HOSTS', 'localhost,127.0.0.1')
+
+# Needed once the site runs on HTTPS, e.g. CSRF_TRUSTED_ORIGINS=https://careernest.example.com
+CSRF_TRUSTED_ORIGINS = env_list('CSRF_TRUSTED_ORIGINS')
 
 
 # Application definition
@@ -50,7 +68,9 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    'CareerNest.middleware.HealthCheckMiddleware',     # FIRST: /healthz/ must skip the HTTPS redirect + host check
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',      # serves /static/ files efficiently in production
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -88,11 +108,13 @@ WSGI_APPLICATION = 'CareerNest.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'career_nest',
-        'USER': 'postgres',
+        'NAME': os.getenv('DB_NAME', 'career_nest'),
+        'USER': os.getenv('DB_USER', 'postgres'),
         'PASSWORD': os.getenv('POSTGRES_PASSWORD'),
-        'HOST': 'localhost',
-        'PORT': '5432',
+        'HOST': os.getenv('DB_HOST', 'localhost'),
+        'PORT': os.getenv('DB_PORT', '5432'),
+        'CONN_MAX_AGE': 60,            # reuse a connection for 60 s instead of opening one per request
+        'CONN_HEALTH_CHECKS': True,    # ...but check it still works before reusing it
     }
 }
 
@@ -132,9 +154,16 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
-STATICFILES_DIRS = [BASE_DIR / 'static']
-MEDIA_ROOT = BASE_DIR / 'uploads'
+STATICFILES_DIRS = [BASE_DIR / 'static']      # where YOUR static files live
+STATIC_ROOT = BASE_DIR / 'staticfiles'        # where `collectstatic` copies everything for production
+MEDIA_ROOT = BASE_DIR / 'uploads'             # user uploads (resumes, logos); Nginx serves these in production
 MEDIA_URL = '/media/'
+
+STORAGES = {
+    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    # WhiteNoise pre-compresses CSS/JS (gzip + brotli) during collectstatic
+    'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage'},
+}
 
 AUTH_USER_MODEL = 'accounts.User'      # set this BEFORE your first migrate
 LOGIN_URL = 'login-page'
@@ -145,18 +174,50 @@ LOGOUT_REDIRECT_URL = 'home-page'
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+# Every email (OTP codes, notifications, contact form) goes through core/emails.py -> Django's mailer.
+# WHICH service delivers it depends on what .env contains:
+#   BREVO_API_KEY  -> Brevo's HTTPS API. Use this on Railway/Render/DigitalOcean: they block SMTP ports.
+#   EMAIL_PASSWORD -> Gmail SMTP (fine on your PC)
+#   neither        -> printed in the terminal (for task emails: the Celery worker's terminal)
+BREVO_API_KEY = os.getenv('BREVO_API_KEY')
+if BREVO_API_KEY:
+    MAILERS = {
+        'default': {
+            'BACKEND': 'anymail.backends.brevo.EmailBackend',     # from the django-anymail package
+            'OPTIONS': {'api_key': BREVO_API_KEY},
+        },
+    }
+elif os.getenv('EMAIL_PASSWORD'):
+    MAILERS = {
+        'default': {
+            'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
+            'OPTIONS': {
+                'host': 'smtp.gmail.com',
+                'port': 587,
+                'use_tls': True,
+                'username': os.getenv('EMAIL'),
+                'password': os.getenv('EMAIL_PASSWORD'),
+            },
+        },
+    }
+else:
+    MAILERS = {'default': {'BACKEND': 'django.core.mail.backends.console.EmailBackend'}}   # prints instead of sending
+
+# The sender. With Brevo, this address must be a verified sender in your Brevo account.
+DEFAULT_FROM_EMAIL = f"CareerNest <{os.getenv('EMAIL')}>" if os.getenv('EMAIL') else 'webmaster@localhost'
+SERVER_EMAIL = DEFAULT_FROM_EMAIL
 
 PHONENUMBER_DEFAULT_REGION = 'IN'
+
+# Public demo site: sign-up needs only the email code (SMS costs money and Twilio's trial can only
+# text your own number), and the login page shows the demo accounts made by `manage.py seed_demo`.
+DEMO_MODE = env_bool('DEMO_MODE', False)
+DEMO_PASSWORD = os.getenv('DEMO_PASSWORD', 'CareerNest-demo-2026')
 
 CACHES = {
     "default": {
         "BACKEND": "django_redis.cache.RedisCache",
-        "LOCATION": "redis://127.0.0.1:6379/1",
+        "LOCATION": os.getenv('REDIS_CACHE_URL', 'redis://127.0.0.1:6379/1'),
         "OPTIONS": {"CLIENT_CLASS": "django_redis.client.DefaultClient"},
     }
 }
@@ -170,8 +231,12 @@ RATE_LIMITS = {
                   '/contact/'],                    # stops anyone flooding your inbox
     },
 }
+# Behind Nginx, every request "comes from" Nginx itself. With BEHIND_PROXY=True the limiter
+# reads the visitor's real IP from the X-Forwarded-For header that YOUR Nginx adds.
+# Only turn it on when the app can't be reached except through that proxy.
+RATE_LIMIT_BEHIND_PROXY = env_bool('BEHIND_PROXY', False)
 
-CELERY_BROKER_URL = 'redis://127.0.0.1:6379/0'
+CELERY_BROKER_URL = os.getenv('CELERY_BROKER_URL', 'redis://127.0.0.1:6379/0')
 CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = 'json'
 CELERY_TIMEZONE = 'Asia/Kolkata'
@@ -193,4 +258,32 @@ CELERY_BEAT_SCHEDULE = {
         'task': 'accounts.tasks.cleanup_unverified_accounts',
         'schedule': crontab(hour=2, minute=0),
     },
+}
+
+# ---------------------------------------------------------------------------
+# Production security: only when DEBUG is off (your PC keeps plain http://)
+# Check with:  python manage.py check --deploy
+# ---------------------------------------------------------------------------
+if not DEBUG:
+    # Nginx terminates HTTPS and tells Django the original request was secure
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SECURE_SSL_REDIRECT = env_bool('SECURE_SSL_REDIRECT', True)   # http:// -> https://
+    SESSION_COOKIE_SECURE = True                                  # login cookie only sent over HTTPS
+    CSRF_COOKIE_SECURE = True
+    # HSTS: browsers remember "this site is HTTPS-only". Start small; once HTTPS works
+    # reliably, raise it to 31536000 (1 year) in .env.
+    SECURE_HSTS_SECONDS = int(os.getenv('SECURE_HSTS_SECONDS', '3600'))
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = env_bool('SECURE_HSTS_INCLUDE_SUBDOMAINS', False)
+
+# Logs go to the console; on a server, systemd/journalctl collects them
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'simple': {'format': '{asctime} {levelname} {name}: {message}', 'style': '{'},
+    },
+    'handlers': {
+        'console': {'class': 'logging.StreamHandler', 'formatter': 'simple'},
+    },
+    'root': {'handlers': ['console'], 'level': os.getenv('LOG_LEVEL', 'WARNING')},
 }

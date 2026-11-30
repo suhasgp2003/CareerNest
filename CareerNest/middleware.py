@@ -11,11 +11,35 @@ import time
 import uuid
 
 from django.conf import settings
+from django.db import connection
+from django.http import HttpResponse
 from django.shortcuts import render
 from django_redis import get_redis_connection
 from redis.exceptions import RedisError
 
 logger = logging.getLogger(__name__)
+
+
+class HealthCheckMiddleware:
+    """Answers /healthz/ for the hosting platform: "is this new deploy ready for traffic?"
+
+    It sits FIRST in MIDDLEWARE and answers before anything else runs, because Railway's
+    checker calls plain http:// with its own Host header: the HTTPS redirect and the
+    ALLOWED_HOSTS check would turn its request into a 301 or 400, and the deploy would fail.
+    """
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        if request.path != '/healthz/':
+            return self.get_response(request)
+        try:
+            with connection.cursor() as cursor:       # the site is useless without its database
+                cursor.execute('SELECT 1')
+        except Exception:
+            logger.exception('Health check failed: database unreachable')
+            return HttpResponse('database unavailable', status=503, content_type='text/plain')
+        return HttpResponse('ok', content_type='text/plain')
 
 
 class RateLimitMiddleware:
@@ -27,6 +51,7 @@ class RateLimitMiddleware:
         # Files aren't "requests" a person makes on purpose: a page with 12 avatars shouldn't count 13 times.
         # /favicon.ico: browsers fetch it automatically with every page, so it would double-count visits.
         self.exempt_prefixes = ('/' + settings.STATIC_URL.lstrip('/'), settings.MEDIA_URL, '/favicon.ico')
+        self.behind_proxy = getattr(settings, 'RATE_LIMIT_BEHIND_PROXY', False)
         self._redis = None
 
     @property
@@ -56,9 +81,21 @@ class RateLimitMiddleware:
 
         return self.get_response(request)
 
+    def client_ip(self, request):
+        """The visitor's IP address, also when the site runs behind Nginx."""
+        if self.behind_proxy:
+            forwarded = request.META.get('HTTP_X_FORWARDED_FOR', '')
+            if forwarded:
+                # Our Nginx APPENDS the address it actually saw ($proxy_add_x_forwarded_for),
+                # so the LAST entry is the real visitor. Earlier entries can be typed by anyone
+                # ("X-Forwarded-For: 1.2.3.4" from a script), so never trust the first one.
+                return forwarded.split(',')[-1].strip()
+        # Without a proxy (or behind a unix socket) REMOTE_ADDR is the direct connection
+        return request.META.get('REMOTE_ADDR') or 'unknown'
+
     def classify(self, request):
         """Which limit applies, and who is 'one visitor'."""
-        ip = request.META.get('REMOTE_ADDR', 'unknown')
+        ip = self.client_ip(request)
         # Logging in / signing up / OTP: strict, and always per IP (anyone can make more accounts).
         # Only POSTs count here: opening the login page isn't an attempt.
         if request.method == 'POST' and request.path in self.auth_paths:

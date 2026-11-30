@@ -36,10 +36,52 @@
             </button>
         </form>
 
+        {% if demo_accounts %}
+        {# Only on the public demo (DEMO_MODE). Clicking a card fills in the form. #}
+        <div class="mt-6 rounded-2xl border border-dashed border-brand/40 bg-brand-soft/60 p-5">
+            <p class="flex items-center gap-2 text-sm font-semibold text-ink">
+                <i class="fa-solid fa-flask text-brand"></i> Just looking around? Use a demo account
+            </p>
+            <div class="mt-3 grid gap-2">
+                {% for account in demo_accounts %}
+                <button type="button" data-demo-login data-email="{{ account.email }}"
+                    class="flex items-center gap-3 rounded-xl bg-white p-3 text-left ring-1 ring-gray-200 transition hover:ring-brand focus:outline-none focus:ring-2 focus:ring-brand">
+                    <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-brand-soft text-brand">
+                        <i class="fa-solid {{ account.icon }}"></i>
+                    </span>
+                    <span class="min-w-0">
+                        <span class="block text-sm font-semibold">{{ account.label }}</span>
+                        <span class="block truncate text-xs text-muted">{{ account.email }}</span>
+                    </span>
+                </button>
+                {% endfor %}
+            </div>
+            <p class="mt-3 text-xs text-muted">
+                Password: <code class="rounded bg-white px-1.5 py-0.5 font-mono text-ink ring-1 ring-gray-200">{{ demo_password }}</code>
+                · Demo data is reset from time to time.
+            </p>
+        </div>
+        {% endif %}
+
         <p class="mt-6 text-center text-sm text-muted">
             Don't have an account?
             <a href="{% url 'register-page' %}" class="font-semibold text-brand hover:text-brand-dark">Sign up</a>
         </p>
     </div>
 </section>
+{% endblock %}
+
+{% block js %}
+{% if demo_accounts %}
+<script>
+    // Demo card -> fill in the login form (the visitor still presses "Log in")
+    document.querySelectorAll('[data-demo-login]').forEach((card) => {
+        card.addEventListener('click', () => {
+            document.getElementById('{{ form.username.id_for_label }}').value = card.dataset.email;
+            document.getElementById('{{ form.password.id_for_label }}').value = '{{ demo_password|escapejs }}';
+            document.querySelector('form button[type=submit]').focus();
+        });
+    });
+</script>
+{% endif %}
 {% endblock %}

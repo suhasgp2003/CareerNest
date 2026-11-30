@@ -1,26 +1,18 @@
-import os, smtplib
+import os
 from datetime import timedelta
-from email.message import EmailMessage
 from celery import shared_task
 from django.db.models import Q
 from django.utils import timezone
 from twilio.rest import Client
+
+from core.emails import RETRYABLE_EMAIL_ERRORS, send_email
 from .models import User
 
-def _send_mail(to, subject, body):
-    msg = EmailMessage()
-    msg['From'] = os.getenv('EMAIL')
-    msg['To'] = to
-    msg['Subject'] = subject
-    msg.set_content(body)
-    with smtplib.SMTP('smtp.gmail.com', 587) as s:
-        s.starttls()
-        s.login(os.getenv('EMAIL'), os.getenv('EMAIL_PASSWORD'))
-        s.send_message(msg)
-
-@shared_task
+# A code that never arrives means the user can't sign up, so retry quickly (1s, 2s, 4s) if delivery fails
+@shared_task(autoretry_for=RETRYABLE_EMAIL_ERRORS, retry_backoff=True, max_retries=3)
 def send_email_otp(otp, to_email):
-    _send_mail(to_email, 'Email Verification OTP', f'Your OTP is {otp}. Do not share it.')
+    send_email(to_email, 'Your CareerNest verification code',
+               f'Your verification code is {otp}. It expires in 3 minutes. Do not share it with anyone.')
 
 @shared_task
 def send_sms(otp, to_no):

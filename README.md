@@ -54,7 +54,8 @@ CareerNest is a full-stack **Django** job portal where developers find work and 
 | Cache, OTPs, rate limits, task queue | Redis (on Windows: [Memurai](https://www.memurai.com/)) via `django-redis` |
 | Background and scheduled tasks | Celery 5.7 + Celery Beat |
 | Frontend | Django templates + Tailwind CSS 4 (standalone CLI), Font Awesome icons, a little vanilla JS |
-| Email / SMS | Gmail SMTP, Twilio (optional in development) |
+| Email / SMS | Brevo's HTTPS API via `django-anymail` in production, Gmail SMTP in development; Twilio for SMS (optional) |
+| Hosting | Railway: web, Celery worker, PostgreSQL, Redis and a volume for uploads |
 
 ### How the pieces fit together
 
@@ -66,7 +67,7 @@ flowchart LR
     Django -->|queues tasks| Redis
     Beat[Celery Beat<br/>nightly schedule] -->|queues tasks| Redis
     Redis --> Worker[Celery worker]
-    Worker -->|emails| Gmail
+    Worker -->|emails| Email[Brevo / Gmail]
     Worker -->|SMS| Twilio
     Worker --> PostgreSQL
 ```
@@ -92,29 +93,29 @@ npm install
 ```
 
 ### 3. Configure `.env`
-Create a `.env` file in the project root. **Never commit it**: it's already in `.gitignore`.
+Copy the template and fill in your values. **Never commit `.env`**: it's already in `.gitignore`.
+```bash
+copy .env.example .env          # macOS/Linux: cp .env.example .env
+```
+[`.env.example`](.env.example) lists every setting with comments. For local development, the important ones are:
+
 ```ini
 SECRET_KEY=change-me-to-a-long-random-string
+DEBUG=True                      # DEBUG is OFF unless you set this, which keeps servers safe by default
 POSTGRES_PASSWORD=your-postgres-password
-
-# Gmail account that SENDS emails (OTP codes, notifications) + its 16-letter App Password
-EMAIL=your-sender@gmail.com
+EMAIL=your-sender@gmail.com     # Gmail account that SENDS emails + its 16-letter App Password
 EMAIL_PASSWORD=yourgmailapppassword
-
-# Inbox that RECEIVES Contact Us messages
-PERSONAL_EMAIL=you@example.com
-
-# Optional: leave empty in development and SMS codes are printed in the Celery worker terminal
-TWILIO_SID=
-TWILIO_AUTH=
-FROM_NO=
+PERSONAL_EMAIL=you@example.com  # inbox that RECEIVES Contact Us messages
 ```
 
 | Variable | Required | Notes |
 |---|---|---|
 | `SECRET_KEY` | ✅ | Any long random string |
+| `DEBUG` | ✅ on your PC | `True` for development. Leave it out (or `False`) on a server |
 | `POSTGRES_PASSWORD` | ✅ | Password of the `postgres` user |
 | `EMAIL`, `EMAIL_PASSWORD` | For real emails | A Gmail **App Password** (Google Account → Security → App passwords, needs 2-Step Verification). If `EMAIL_PASSWORD` is empty, emails are printed in the worker terminal instead |
+| `BREVO_API_KEY` | On a server | Sends email through Brevo's HTTPS API instead of Gmail SMTP (most hosts block SMTP). `EMAIL` must be a verified sender in Brevo |
+| `DEMO_MODE` | No | `True` on the public demo: sign-up needs only the email code, and the login page shows the demo accounts |
 | `PERSONAL_EMAIL` | For the contact form | Where Contact Us messages are delivered |
 | `TWILIO_SID`, `TWILIO_AUTH`, `FROM_NO` | No | Without them, SMS codes are printed in the worker terminal |
 
@@ -194,6 +195,36 @@ Job search uses PostgreSQL full-text search with **weights**: a match in the tit
 ### Rate limiting
 `CareerNest/middleware.py` keeps a **sliding window** of request timestamps per visitor in a Redis sorted set (one pipelined round trip per request). Over the limit, the visitor gets **HTTP 429** with a `Retry-After` header. If Redis is down, the limiter lets requests through rather than breaking the site. The limits are in `RATE_LIMITS` in `settings.py`.
 
+### Public demo
+`python manage.py seed_demo` creates three companies, seven jobs, four candidates and a hiring pipeline full of applications, plus two shared logins (`candidate@careernest.test` and `company@careernest.test`). Run it again at any time to reset the demo: it only deletes accounts on the reserved `careernest.test` domain, which can never receive email, so CareerNest never tries to email them. With `DEMO_MODE=True` the login page shows both accounts, and nobody can change their password.
+
+---
+
+## Deployment (Railway)
+
+One Railway project with four services, all deployed from this repository on every push to `main`:
+
+| Service | Source | Commands |
+|---|---|---|
+| **Postgres** | Railway database template | |
+| **Redis** | Railway database template | |
+| **web** | This repo | **Build:** `python manage.py collectstatic --noinput`<br>**Pre-deploy:** `python manage.py migrate --noinput`<br>**Start:** `gunicorn CareerNest.wsgi --bind 0.0.0.0:$PORT --workers 2 --access-logfile -`<br>**Healthcheck path:** `/healthz/` · **Volume** mounted at `/app/uploads` |
+| **worker** | This repo | **Start:** `celery -A CareerNest worker -B -l info --concurrency 2` (`-B` runs Celery Beat inside the worker: one scheduler, one service less to pay for) |
+
+Shared variables connect everything without code changes:
+```ini
+DB_HOST=${{Postgres.PGHOST}}   DB_PORT=${{Postgres.PGPORT}}   DB_NAME=${{Postgres.PGDATABASE}}
+DB_USER=${{Postgres.PGUSER}}   POSTGRES_PASSWORD=${{Postgres.PGPASSWORD}}
+REDIS_CACHE_URL=${{Redis.REDIS_URL}}/1      CELERY_BROKER_URL=${{Redis.REDIS_URL}}/0
+SECRET_KEY=…   DEBUG=False   BREVO_API_KEY=…   EMAIL=…   DEMO_MODE=True
+```
+and on **web**: `ALLOWED_HOSTS=${{RAILWAY_PUBLIC_DOMAIN}}`, `CSRF_TRUSTED_ORIGINS=https://${{RAILWAY_PUBLIC_DOMAIN}}`.
+
+Why it's set up this way:
+- **Email goes through an HTTPS API.** Railway blocks outbound SMTP on its Hobby plan, so production sends through Brevo with `django-anymail`. Locally, the same code still uses Gmail or the terminal.
+- **`/healthz/`** answers before the HTTPS redirect and the host check (Railway's checker uses plain HTTP and its own Host header), and returns 503 if the database is unreachable, so a broken deploy never receives traffic.
+- **Uploads live on a volume**, because each deploy starts from a fresh disk.
+
 ---
 
 ## Project structure
@@ -206,7 +237,7 @@ applications/      Application model, hiring rules, notification messages
 dashboards/        candidate & company dashboards, hiring pipeline
 notifications/     Notification model, notify() helper, email task, unread badge
 profiles/          browse & public profiles for companies and candidates
-core/              home, contact, settings, about
+core/              home, contact, settings, about, shared email helper, seed_demo command
 templates/         Base.html, navbar, footer, reusable components, 429 page
 static/src/        Tailwind entry file (input.css); built CSS goes to static/css/output.css
 ```
@@ -217,6 +248,6 @@ static/src/        Tailwind entry file (input.css); built CSS goes to static/css
 - **No Twilio?** SMS codes are printed in the worker terminal: `[DEV] SMS OTP for +91…: 123456`.
 - **Companies must be approved** in `/admin` (**Is verified**) before they can post jobs.
 - **Styles look missing?** Make sure `npm run css` is running (or run `npm run build:css` once).
-- **Production checklist** (not set up yet): `DEBUG = False`, fill `ALLOWED_HOSTS`, `python manage.py collectstatic`, a real web server (e.g. gunicorn), and hosted PostgreSQL + Redis.
+- **Production-ready settings:** with `DEBUG=False`, the app enforces HTTPS (redirect, secure cookies, HSTS), serves static files through WhiteNoise, and reads every server-specific value (hosts, database, Redis, email, proxy) from environment variables. `python manage.py check --deploy` passes apart from two HSTS warnings that only apply to a domain you own.
 
 
