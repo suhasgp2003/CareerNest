@@ -156,7 +156,7 @@ USE_TZ = True
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']      # where YOUR static files live
 STATIC_ROOT = BASE_DIR / 'staticfiles'        # where `collectstatic` copies everything for production
-MEDIA_ROOT = BASE_DIR / 'uploads'             # user uploads (resumes, logos); Nginx serves these in production
+MEDIA_ROOT = BASE_DIR / 'uploads'             # user uploads (resumes, pictures); served by core/media.py
 MEDIA_URL = '/media/'
 
 STORAGES = {
